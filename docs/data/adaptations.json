@@ -1,0 +1,65 @@
+{
+  "inventory": [
+    {
+      "case": "initial",
+      "opens": 100,
+      "entries": 100
+    },
+    {
+      "case": "unchanged",
+      "opens": 0,
+      "entries": 100
+    },
+    {
+      "case": "one_changed",
+      "opens": 1,
+      "entries": 100
+    },
+    {
+      "case": "add_remove_rename",
+      "opens": 2,
+      "entries": 100
+    },
+    {
+      "case": "malformed_cache",
+      "opens": 100,
+      "entries": 100
+    }
+  ],
+  "shelf": [
+    {
+      "version": "0.1.0",
+      "protocol": "ae1ad3b729082f4647279bbd0c5f2fd82a890bffad6d12c15ddba2d77c88061e",
+      "program": "a3f5789fbab4232e4bf5a42789be733dd8b4c72fdd4c42f776584778b1a97d19",
+      "prepared": {
+        "exit": 0,
+        "lesson": "Lesson 3"
+      },
+      "different": {
+        "exit": 0,
+        "lesson": "Lesson 3"
+      },
+      "resumed": 2,
+      "total": 4,
+      "conflict_preserved": true,
+      "undo_restored": true
+    },
+    {
+      "version": "0.1.1",
+      "protocol": "ab91b41931e1d109275bf16bf785d4e76a6aacfc092e1389794ae243d0a972af",
+      "program": "cfdc0d8ccab2212269a7b1b61e90e4541dcc19fdd222b1d4cee66f49ed5a0f68",
+      "prepared": {
+        "exit": 0,
+        "lesson": "Lesson 3"
+      },
+      "different": {
+        "exit": 1,
+        "lesson": ""
+      },
+      "resumed": 2,
+      "total": 4,
+      "conflict_preserved": true,
+      "undo_restored": true
+    }
+  ]
+}

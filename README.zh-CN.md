@@ -1,4 +1,51 @@
-# 同契 · Telosfold Lab
+# 同契 · Telosfold
+
+[![自动复验](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml/badge.svg)](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml) · [English](README.md) · [网页体验](https://icather.github.io/telosfold-lab/zh/start/) · [使用指南](GUIDE.zh-CN.md) · [下载](https://github.com/Icather/telosfold-lab/releases/latest) · [MIT](LICENSE)
+
+> 给资料架加上断点续跑，断网也能读，导入错了能撤销。
+
+这就是交给编程 AI 的全部需求。**同契让你说想加什么能力，把具体怎么做留给项目里的 AI。** 每份协议约定怎样算做完、有哪些容易误判的情况。AI 找到已有入口，实现功能，运行检查，失败再修正。
+
+我们在第 3 篇课件开始前强制结束导入，让前 2 篇源文件不可用。重启后，4 篇课件和一次完整导入逐字节一致。还有一次，AI 自己写的测试全过了，独立验收却读出了另一个班的课件。[查看这次失败和协议修改后的复验](CASES.md)。
+
+## 现在试一下
+
+**已有编程 AI**　[输入一句话，复制给 AI](https://icather.github.io/telosfold-lab/zh/start/)，或把[完整协议文件](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md)交给它。希望以后在这个项目里直接说需求，就下载 [telosfold.pyz](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.pyz)，在项目根目录接入一次，重新打开项目会话。
+
+```sh
+python telosfold.pyz init
+```
+
+**希望同契自己动手**　解压[试用包](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-starter.zip)，从包内打开窗口，或用第二条命令直接提需求。
+
+```sh
+python telosfold.pyz -C starter gui
+python telosfold.pyz -C starter "给清单工具加增量更新，没改过的文件不要再读了"
+```
+
+工具需要 Python 3.10+。独立适配另需已登录、沙箱可用的 Codex CLI，窗口需要 Tk。只选择允许交给模型的可信小型 Python 或 Node 项目。独立模式发送筛选后的文本，执行生成的代码，通过检查后默认写回。可先用 `--plan` 查看输入，`--preview` 暂存待审。`undo` 撤回一次写回，`detach` 撤下接入关系。[完整用法和限制](GUIDE.zh-CN.md)
+
+**不调用模型也能复验**　解压[案例包](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-cases.zip)，运行 `python -B evidence/reproduce.py`。程序会重跑两轮资料架、清单工具和筛选案例，逐项核对公开观测值。
+
+自写协议也能加载。接入后将可信的 Markdown 文件放入 `.telosfold/custom/`，提需求时说出文件名，省略 `.md` 即可。想停用时移走文件。
+
+## 七份协议
+
+| 原文 | 同一个成熟条件在项目里的表现 |
+| --- | --- |
+| [000 同契](docs/protocol/telosfold.zh-CN.md) | 只给一句意图，能从已有入口实现、验证和修正 |
+| [001 集群](docs/protocol/swarm.zh-CN.md) | 成员对同一结果有可检验的贡献，重复领取任务会被发现 |
+| [002 执行预览](docs/protocol/preview.zh-CN.md) | 能提前知道改动，查看本身不写入 |
+| [003 断点续跑](docs/protocol/resume.zh-CN.md) | 真正中断后复用可信进度，结果与完整运行一致 |
+| [004 撤销](docs/protocol/undo.zh-CN.md) | 只撤回指定影响，保留独立工作，明确冲突 |
+| [005 离线可用](docs/protocol/offline.zh-CN.md) | 失联后仍可做事，并能区分不同来源的同名内容 |
+| [006 增量更新](docs/protocol/incremental.zh-CN.md) | 只重做受影响部分，结果与全量重算一致 |
+
+清单工具第一次读了 100 份文件，原样重跑读了 **0 份**，改 1 份后只读 **1 份**。同一项目接着装了执行预览。目录之外的「多后缀筛选」通过[项目内约定](docs/protocol/local.zh-CN.md)完成。[这些结果可以重跑](CASES.md)，不能据此推算所有项目的成功率。
+
+用两个项目和一个反例[提议新协议](https://github.com/Icather/telosfold-lab/issues/new?template=protocol.yml)，也可以[贡献一次复验](CONTRIBUTING.md)。
+
+## 第一个协议的实验室
 
 **如果一个智能体改变了主意，其他成员会发现吗？**
 

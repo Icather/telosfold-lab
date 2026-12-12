@@ -7,30 +7,36 @@
   const starts = [[31, 0], [73, 90], [89, 180], [101, 270]];
   const turns = [110, -110, 0];
 
-  function sweep(progress = () => {}) {
-    const rows = [];
-    const total = starts.length * turns.length * sim.MEMBERS;
-    let done = 0;
-    for (const [seed, frame] of starts) {
-      for (const turn of turns) {
-        const counts = [];
-        let replayPeak = 0;
-        for (let bird = 0; bird < sim.MEMBERS; bird++) {
-          const { receipt } = sim.run({ seed, frame, bird, turn });
-          replayPeak = Math.max(replayPeak, receipt.replay.max);
-          if (receipt.replay.affected.length || receipt.live.affected.includes(bird)) {
-            throw Error("Unexpected peer classification");
-          }
-          if (replayPeak || (turn === 0 && receipt.live.max)) {
-            throw Error("A negative control moved");
-          }
-          counts.push(receipt.live.affected.length);
-          done++;
-          if (done % 8 === 0) progress(done, total);
-        }
-        rows.push({ seed, frame, turn, livePeerCounts: counts, replayPeak });
+  const jobs = starts.flatMap(([seed, frame]) => turns.map(turn => ({ seed, frame, turn })));
+  const total = jobs.length * sim.MEMBERS;
+
+  function runRow({ seed, frame, turn }, onTrial = () => {}) {
+    const counts = [];
+    let replayPeak = 0;
+    for (let bird = 0; bird < sim.MEMBERS; bird++) {
+      const { receipt } = sim.run({ seed, frame, bird, turn });
+      replayPeak = Math.max(replayPeak, receipt.replay.max);
+      if (receipt.replay.affected.length || receipt.live.affected.includes(bird)) {
+        throw Error("Unexpected peer classification");
       }
+      if (replayPeak || (turn === 0 && receipt.live.max)) {
+        throw Error("A negative control moved");
+      }
+      counts.push(receipt.live.affected.length);
+      onTrial();
     }
+    return { seed, frame, turn, livePeerCounts: counts, replayPeak };
+  }
+
+  function sweep(progress = () => {}) {
+    let done = 0;
+    return summarize(jobs.map(job => runRow(job, () => {
+      done++;
+      if (done % 8 === 0) progress(done, total);
+    })));
+  }
+
+  function summarize(rows) {
     const moves = rows.filter(r => r.turn !== 0).flatMap(r => r.livePeerCounts).sort((a, b) => a-b);
     const mid = moves.length / 2;
     const summary = {
@@ -43,7 +49,7 @@
     return { summary, rows };
   }
 
-  if (inNode) module.exports = sweep;
+  if (inNode) module.exports = Object.assign(sweep, { jobs, runRow, summarize });
   else {
     const results = sweep((done, total) => self.postMessage({ done, total }));
     self.postMessage({ results });

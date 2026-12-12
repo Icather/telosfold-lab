@@ -1,0 +1,40 @@
+name: "Propose a protocol · 提议一份协议"
+description: "Describe one capability that could travel between projects. 提出可跨项目使用的能力。"
+title: "[Protocol] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use small examples you may publish. Keep private code, logs and account information out. 请仅使用可公开的简短样例，勿贴私人代码、日志和账号信息。"
+  - type: input
+    id: idea
+    attributes:
+      label: "The one sentence you would say · 你会怎么说这句话"
+      placeholder: "Let me resume an interrupted import."
+    validations:
+      required: true
+  - type: textarea
+    id: projects
+    attributes:
+      label: "Two different projects · 两个不同项目"
+      description: "What would each user experience? 两边各自能用这个功能做什么？"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Shared acceptance criteria · 共同的成熟条件"
+      description: "What evidence would count in both? 哪些可观察的现象在两边都能证明能力成立？"
+    validations:
+      required: true
+  - type: textarea
+    id: trap
+    attributes:
+      label: "A misleading success · 一个容易误判的反例"
+      description: "What could look right and still be wrong? 怎样能让表面通过、实际不合格的实现露出问题？"
+    validations:
+      required: true
+  - type: textarea
+    id: freedom
+    attributes:
+      label: "Choices that stay local · 不带去另一个项目的选择"
+      description: "Which decisions should different implementations be free to make? 哪些实现决定应该由项目自己做？"

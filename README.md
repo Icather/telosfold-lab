@@ -1,4 +1,51 @@
-# Telosfold Lab · 同契
+# Telosfold · 同契
+
+[![Reproduce](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml/badge.svg)](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml) · [简体中文](README.zh-CN.md) · [Try it online](https://icather.github.io/telosfold-lab/start/) · [Guide](GUIDE.md) · [Downloads](https://github.com/Icather/telosfold-lab/releases/latest) · [MIT](LICENSE)
+
+> Let me resume a lesson import, read offline and undo the last import.
+
+That was the whole request, translated from Chinese. **Say what capability you want. Let your coding agent decide how to build it in your project.** Telosfold provides portable definitions of success and counterexamples. The agent works through the existing interface, runs checks and corrects failures.
+
+We killed the import before lesson three, then made the first two source files unavailable. On restart, all four lessons matched a clean import byte for byte. The agent’s own tests also missed a bug that served another class’s lesson. [See the failure and the next attempt](CASES.md).
+
+## Try it now
+
+**Already have a coding agent?** [Compose and copy a brief](https://icather.github.io/telosfold-lab/start/) or attach [the complete reference](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md). For ongoing use, download [telosfold.pyz](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.pyz), connect once at your project root and open a new project session.
+
+```sh
+python telosfold.pyz init
+```
+
+**Want Telosfold to implement it?** Extract the [starter kit](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-starter.zip). Open the desktop window with the first command or run your request directly with the second.
+
+```sh
+python telosfold.pyz -C starter gui
+python telosfold.pyz -C starter "Add incremental updates. Skip unchanged files."
+```
+
+The tool uses Python 3.10+. Standalone adaptation also needs a signed-in Codex CLI with a working sandbox. The window uses Tk. Use small, trusted Python or Node projects you may share with the model. Standalone mode sends eligible text, executes generated code and applies passing changes by default. Use `--plan` to inspect inputs, `--preview` to review before applying, `undo` to revert a change and `detach` to remove the project connection. [Usage and limits](GUIDE.md)
+
+**No model needed to replay the results.** Extract the [case archive](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-cases.zip) and run `python -B evidence/reproduce.py`. It checks both lesson shelves, the inventory and the file filter against the published observations.
+
+Have your own protocol? Put a trusted Markdown file in `.telosfold/custom/` after connecting. Mention its filename without `.md` in the request. Move it out to deactivate it.
+
+## Seven protocols
+
+| Original | What a project must demonstrate |
+| --- | --- |
+| [000 Telosfold](docs/protocol/telosfold.zh-CN.md) | Turn one request into a working, verified change through the existing interface |
+| [001 Swarm](docs/protocol/swarm.zh-CN.md) | Show how members contribute to a shared result and detect misleading coordination |
+| [002 Preview](docs/protocol/preview.zh-CN.md) | Predict changes without performing them |
+| [003 Resume](docs/protocol/resume.zh-CN.md) | Reuse valid progress after interruption and match a clean run |
+| [004 Undo](docs/protocol/undo.zh-CN.md) | Reverse an operation, preserve unrelated work and flag conflicts |
+| [005 Offline](docs/protocol/offline.zh-CN.md) | Complete a task offline and keep same-named resources in the correct scope |
+| [006 Incremental](docs/protocol/incremental.zh-CN.md) | Recompute only affected work and match a full run |
+
+The inventory opened 100 inputs on its first run, **zero** on an unchanged rerun and **one** after one edit. We added preview to the same tool. A separate request for multi-suffix filtering used the [project-local fallback](docs/protocol/local.zh-CN.md). [Replay these observations](CASES.md). These small trials cannot estimate a general success rate.
+
+[Propose a protocol](https://github.com/Icather/telosfold-lab/issues/new?template=protocol.yml) with two projects and one counterexample. [Contribute a replay](CONTRIBUTING.md).
+
+## Inside the first protocol
 
 **If one agent changed its mind, would the others notice?**
 

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>同契 · 一句话给项目加能力</title>
+  <meta name="description" content="说出想要的功能，带上适用的协议，让项目里的编程 AI 自行适配、检查、修正。试用七份协议和可复验的代码。">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/zh/start/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/start/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/start/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/start/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="同契 · 一句话给项目加能力">
+  <meta property="og:description" content="说出想要的功能，带上适用的协议，让项目里的编程 AI 自行适配、检查、修正。试用七份协议和可复验的代码。">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/zh/start/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/start-zh.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../media/mark.png">
+  <link rel="preload" href="../../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=020">
+  <link rel="stylesheet" href="../../start.css?v=020">
+  <script src="../../start.js?v=020" defer></script>
+</head>
+<body class="start">
+  <header class="mast wrap">
+    <a class="brand" href="./"><img src="../../media/mark.png" width="40" height="40" alt="">Telosfold<span>同契</span></a>
+    <nav aria-label="导航">
+      <a href="#install">安装</a>
+      <a href="#cases">实测</a>
+      <a href="#library">协议库</a>
+      <a id="language" href="../../start/" lang="en">English</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="overline"><i></i> 同契 0.2.0 · 开源工具</p>
+        <h1 id="title">给项目加能力，<br><em>说一句就好。</em></h1>
+        <p class="lead">告诉编程 AI 你想要什么。同契帮它明确怎样算做完，让它在你的项目里自己选做法、改代码、跑测试。</p>
+        <div class="intro-links">
+          <a class="action solid" href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-starter.zip">下载试用包 <span aria-hidden="true">↓</span></a>
+          <a class="action subtle" href="#install">接入自己的项目 <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="detail">MIT 许可 · 含桌面窗口、命令行和示例项目</p>
+      </div>
+      <div class="composer">
+        <div class="compose-head">
+          <label for="idea">试着说一句</label>
+          <span class="dotline">只在浏览器内处理</span>
+        </div>
+        <textarea id="idea" rows="3" maxlength="1000" spellcheck="false">给资料架加上断点续跑，断网也能读，导入错了能撤销。</textarea>
+        <div class="choices" role="group" aria-label="更换示例">
+          <button data-example="shelf">资料架</button>
+          <button data-example="files">文件清单</button>
+          <button data-example="team">集群</button>
+          <button data-example="custom">新点子</button>
+        </div>
+        <div class="issued">
+          <div class="compose-head"><span>这次带上</span><button id="edit" aria-expanded="false" aria-controls="pick" disabled>手动选择</button></div>
+          <div id="selection" aria-live="polite">正在读取协议…</div>
+          <div id="pick" hidden></div>
+        </div>
+        <div class="compose-actions">
+          <button id="copy-brief" class="action warm" disabled>复制给 AI <span aria-hidden="true">↗</span></button>
+          <button id="save-brief" class="action white" disabled>下载本次约定 .md ↓</button>
+        </div>
+        <p id="feedback" role="status">复制后交给项目里的编程 AI。网页不会改动你的代码。</p>
+        <textarea readonly hidden id="manual" rows="5" aria-label="可手动复制的完整内容"></textarea>
+        <noscript><a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md">直接下载全部协议</a></noscript>
+      </div>
+    </section>
+    <section id="install" class="chapter">
+      <div class="chapter-label"><span>01</span>使用方式</div>
+      <h2>从你的项目开始。</h2>
+      <div class="duo">
+        <div>
+          <h3>已经有编程 AI</h3>
+          <p>下载单文件工具，在项目根目录接入一次。新开项目会话，以后直接说功能。接入只在本地改项目说明并加入协议目录。</p>
+          <div class="command"><code>python telosfold.pyz init</code><button data-command aria-label="复制接入命令">复制</button></div>
+          <p class="small">默认写入 AGENTS.md。也可用 --entry CLAUDE.md 或 GEMINI.md。用 detach 撤下同契，已交付功能仍保留。</p>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.pyz">下载单文件工具 .pyz ↓</a>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md">仅下载协议 .md ↓</a>
+        </div>
+        <div>
+          <h3>让同契直接动手</h3>
+          <p>解压试用包，运行下方命令。选个小型 Python 或 Node 项目，输入一句话。新测试先跑原版，再和回归测试一起跑修改版。失败时会带着错误再试。</p>
+          <div class="command"><code>python telosfold.pyz -C starter gui</code><button data-command aria-label="复制窗口命令">复制</button></div>
+          <p class="small">需要 Python 3.10+、Tk 和已登录且沙箱可用的 Codex CLI。适配会把筛选后的文本发送给你的模型，并执行生成的代码。仅用于可信且允许分享的项目。</p>
+          <a href="https://github.com/Icather/telosfold-lab/blob/main/GUIDE.zh-CN.md">查看命令和边界 ↗</a>
+        </div>
+      </div>
+    </section>
+    <section id="cases" class="chapter">
+      <div class="chapter-label"><span>02</span>可复验的结果</div>
+      <div class="case-grid">
+        <div>
+          <h2>测试都过了。<br>课件却读错了。</h2>
+          <p>我们用同一句话让 AI 为资料架加入断点续跑、离线和撤销。两轮都通过了 AI 写的测试。独立验收多问了一件事。</p>
+          <p><strong>只同步过甲班。离线时，乙班来读同名课件，能给它甲班的内容吗？</strong></p>
+          <p>第一轮给了。我们把来源和范围写进离线协议，从原代码重新开始，第二轮正确拒绝。这里只做了两次生成，不能据此推算普遍成功率。</p>
+          <a href="https://github.com/Icather/telosfold-lab/blob/main/CASES.md">查看两轮原文和代码 ↗</a>
+        </div>
+        <div class="receipt">
+          <p class="receipt-label">实测记录回放 · 03.md</p>
+          <div class="toggle" role="group" aria-label="选择离线读取的来源">
+            <button data-scope="prepared" aria-pressed="false">甲班 · 已同步</button>
+            <button data-scope="different" aria-pressed="true">乙班 · 从未同步</button>
+          </div>
+          <div id="observations" aria-live="polite"></div>
+          <div id="file-counts">
+            <p class="receipt-label">另一个项目 · 清单工具读了多少份文件</p>
+            <div class="numbers"></div>
+          </div>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-cases.zip">下载离线复验包 ↓</a>
+        </div>
+      </div>
+    </section>
+    <section id="library" class="chapter">
+      <div class="chapter-label"><span>03</span>协议库</div>
+      <h2>同一份约定，不同的实现。</h2>
+      <p class="library-copy">同一份集群协议可以给车队和批量计算工具使用。一个项目选了领航者，另一个项目仍可自由决定如何协作。协议约定怎样算成熟，具体选择留在各自项目里。</p>
+      <div class="definitions">
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/telosfold.zh-CN.md"><span class="index">000</span><strong>同契</strong><span>接到一句需求，自己找入口、实现、复验和修正。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/swarm.zh-CN.md"><span class="index">001</span><strong>集群</strong><span>多个成员共同完成任务。改变一位成员的贡献，能看出整体受到的影响。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/preview.zh-CN.md"><span class="index">002</span><strong>执行预览</strong><span>先看会改什么、哪里会受阻。看完可以直接退出。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/resume.zh-CN.md"><span class="index">003</span><strong>断点续跑</strong><span>中断后复用可信进度。最终结果要和完整跑一次相符。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/undo.zh-CN.md"><span class="index">004</span><strong>撤销</strong><span>撤回一次操作，保留无关工作，发现后来编辑就指出冲突。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/offline.zh-CN.md"><span class="index">005</span><strong>离线可用</strong><span>失联时仍能完成核心任务，结果必须属于这次请求。</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/incremental.zh-CN.md"><span class="index">006</span><strong>增量更新</strong><span>只重做受影响的部分，完成后和全量重算核对。</span><span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="ending">想法不在这里？同契会请 AI 先写清本项目的完成条件和反例，再继续实现。 <a href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/local.zh-CN.md">查看约定 ↗</a></p>
+    </section>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · 同契</span><a href="../">集群实验</a><a href="../review/">审核实验</a><a href="../film/">短片</a><a href="https://github.com/Icather/telosfold-lab">GitHub ↗</a></footer>
+</body>
+</html>

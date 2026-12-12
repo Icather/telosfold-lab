@@ -1,16 +1,18 @@
 cff-version: 1.2.0
 message: "If you use Telosfold Lab, please cite this release and specify the protocol version you used."
 type: software
-title: "Telosfold Lab: Testing how one member contributes to a shared outcome"
+title: "Telosfold Lab · Portable capability protocols for coding agents"
 authors:
   - name: "Icather"
     website: "https://github.com/Icather"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-13"
 repository-code: "https://github.com/Icather/telosfold-lab"
-url: "https://icather.github.io/telosfold-lab/"
+url: "https://icather.github.io/telosfold-lab/start/"
 license: MIT
 keywords:
+  - coding agents
+  - capability protocols
   - multi-agent systems
   - agent evaluation
   - collective behavior

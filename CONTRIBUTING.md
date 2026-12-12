@@ -15,6 +15,19 @@ A single case may reveal a limitation. Keep any proposed fix separate from the o
 
 ## Run locally
 
+For a new capability, [propose a protocol](https://github.com/Icather/telosfold-lab/issues/new?template=protocol.yml) with two different projects, one shared meaning of success and a way a plausible solution can fail. A specific implementation may illustrate the criteria. Keep its local choices out of the shared definition.
+
+The runner, starter, offline comparison and site catalog can be checked without model credentials.
+
+```sh
+python build_app.py
+python -B evidence/reproduce.py
+python -m unittest discover -s tests
+node --test tests/sweep-workers.test.cjs
+```
+
+After an intentional protocol revision, preserve the original used in published trials, update its version and refresh the site data with `python build_app.py --sync-site`. Keep the [English](https://icather.github.io/telosfold-lab/start/) and [Chinese](https://icather.github.io/telosfold-lab/zh/start/) pages consistent.
+
 Use Python 3.10+ and Node.js 22+. From the repository root, run the commands below. No package installation or model calls are needed.
 
 ```sh
@@ -35,6 +48,8 @@ Add a regression test with any behavioral fix. Preserve old records and state wh
 Use small synthetic data you have the right to share. Remove private messages, credentials, session identifiers, machine paths and proprietary code. Contributions are offered under the [MIT license](LICENSE). The bundled fonts use their own licenses.
 
 ## 从一个反例开始
+
+也可以直接[提议一份协议](https://github.com/Icather/telosfold-lab/issues/new?template=protocol.yml)。给出一句需求、两个不同的项目、共同的完成条件和一个足以误判的反例。请说明哪些实现选择应由各项目自己决定。修改已有协议时保留历史实验使用的原文，更新版本并用 `python build_app.py --sync-site` 同步网页数据。
 
 最有帮助的贡献，是一个能让看似合理的验收得出错误结论的小例子。欢迎用中英文[填写反例](https://github.com/Icather/telosfold-lab/issues/new?template=case.yml)。几句话也可以。
 

@@ -72,7 +72,7 @@ class PublicTests(unittest.TestCase):
     def test_both_pages_and_assets(self):
         ids = []
         locations = ElementTree.parse(SITE / "sitemap.xml").findall(".//{*}loc")
-        routes = ("", "zh/", "review/", "zh/review/", "film/", "zh/film/")
+        routes = ("", "zh/", "review/", "zh/review/", "film/", "zh/film/", "start/", "zh/start/")
         self.assertEqual({node.text for node in locations}, {BASE + item for item in routes})
         for lang in routes:
             page = Page()
@@ -93,3 +93,4 @@ class PublicTests(unittest.TestCase):
         self.assertEqual(ids[0], ids[1])
         self.assertEqual(ids[2], ids[3])
         self.assertEqual(ids[4], ids[5])
+        self.assertEqual(ids[6], ids[7])

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telosfold · Give your project a new capability</title>
+  <meta name="description" content="Tell your coding agent what you want. Telosfold gives it portable acceptance criteria and a way to implement, test and undo a change. Try seven protocols and replay the results.">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/start/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/start/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/start/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/start/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Telosfold · Give your project a new capability">
+  <meta property="og:description" content="Tell your coding agent what you want. Telosfold gives it portable acceptance criteria and a way to implement, test and undo a change. Try seven protocols and replay the results.">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/start/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/start-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../media/mark.png">
+  <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=020">
+  <link rel="stylesheet" href="../start.css?v=020">
+  <script src="../start.js?v=020" defer></script>
+</head>
+<body class="start">
+  <header class="mast wrap">
+    <a class="brand" href="./"><img src="../media/mark.png" width="40" height="40" alt="">Telosfold<span>Lab</span></a>
+    <nav aria-label="Navigation">
+      <a href="#install">Install</a>
+      <a href="#cases">Results</a>
+      <a href="#library">Protocols</a>
+      <a id="language" href="../zh/start/" lang="zh-Hans">中文</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="overline"><i></i> Telosfold 0.2.0 · Open source</p>
+        <h1 id="title">One sentence.<br><em>A new capability.</em></h1>
+        <p class="lead">Tell your coding agent what you want. Telosfold defines what done means. The agent chooses how to build and test it in your project.</p>
+        <div class="intro-links">
+          <a class="action solid" href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-starter.zip">Download starter <span aria-hidden="true">↓</span></a>
+          <a class="action subtle" href="#install">Use your project <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="detail">MIT license · Desktop, CLI and a sample project</p>
+      </div>
+      <div class="composer">
+        <div class="compose-head">
+          <label for="idea">Try your own idea</label>
+          <span class="dotline">In this browser only</span>
+        </div>
+        <textarea id="idea" rows="3" maxlength="1000" spellcheck="false">Let me resume a lesson import, read offline and undo the last import.</textarea>
+        <div class="choices" role="group" aria-label="Example requests">
+          <button data-example="shelf">Lessons</button>
+          <button data-example="files">Inventory</button>
+          <button data-example="team">Swarm</button>
+          <button data-example="custom">New idea</button>
+        </div>
+        <div class="issued">
+          <div class="compose-head"><span>Included for this idea</span><button id="edit" aria-expanded="false" aria-controls="pick" disabled>Choose manually</button></div>
+          <div id="selection" aria-live="polite">Loading protocols…</div>
+          <div id="pick" hidden></div>
+        </div>
+        <div class="compose-actions">
+          <button id="copy-brief" class="action warm" disabled>Copy for my agent <span aria-hidden="true">↗</span></button>
+          <button id="save-brief" class="action white" disabled>Save brief .md ↓</button>
+        </div>
+        <p id="feedback" role="status">Paste into your project’s coding agent. This page never changes your code.</p>
+        <textarea readonly hidden id="manual" rows="5" aria-label="Full text for manual copying"></textarea>
+        <noscript><a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md">Get all protocols</a></noscript>
+      </div>
+    </section>
+    <section id="install" class="chapter">
+      <div class="chapter-label"><span>01</span>How it works</div>
+      <h2>Start in your project.</h2>
+      <div class="duo">
+        <div>
+          <h3>Already use a coding agent</h3>
+          <p>Download the app and connect it once from your project root. Start a new project session and ask for a feature. This local step adds a reference and a folder of protocols.</p>
+          <div class="command"><code>python telosfold.pyz init</code><button data-command aria-label="Copy connect command">Copy</button></div>
+          <p class="small">Defaults to AGENTS.md. For other project instructions, pass --entry CLAUDE.md or GEMINI.md. Use detach to disconnect and keep delivered features.</p>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.pyz">Get the app .pyz ↓</a>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold.md">Protocols only .md ↓</a>
+        </div>
+        <div>
+          <h3>Let Telosfold do the work</h3>
+          <p>Extract the starter and run the command below. Pick a small Python or Node project and enter a goal. New tests run against the original, then alongside regressions on the change. Failed checks feed a retry.</p>
+          <div class="command"><code>python telosfold.pyz -C starter gui</code><button data-command aria-label="Copy desktop command">Copy</button></div>
+          <p class="small">Requires Python 3.10+, Tk and a signed-in Codex CLI with a working sandbox. This mode sends eligible text to your model and executes generated code. Only use trusted projects you may share.</p>
+          <a href="https://github.com/Icather/telosfold-lab/blob/main/GUIDE.md">Usage and limits ↗</a>
+        </div>
+      </div>
+    </section>
+    <section id="cases" class="chapter">
+      <div class="chapter-label"><span>02</span>Reproducible results</div>
+      <div class="case-grid">
+        <div>
+          <h2>Tests passed.<br>Wrong lesson.</h2>
+          <p>We asked for resumable imports, offline reading and undo. Both versions passed the agent’s own tests. Our independent check asked one more question.</p>
+          <p><strong>Only class A was synced. Should a request for class B get A’s same-named lesson offline?</strong></p>
+          <p>The first version served it. We added a scope requirement to the offline protocol and started again from the original. The next version refused. One pair cannot establish a general success rate.</p>
+          <a href="https://github.com/Icather/telosfold-lab/blob/main/CASES.md">Inspect both revisions ↗</a>
+        </div>
+        <div class="receipt">
+          <p class="receipt-label">Recorded outcomes · 03.md</p>
+          <div class="toggle" role="group" aria-label="Choose the offline source">
+            <button data-scope="prepared" aria-pressed="false">A · Synced</button>
+            <button data-scope="different" aria-pressed="true">B · Never synced</button>
+          </div>
+          <div id="observations" aria-live="polite"></div>
+          <div id="file-counts">
+            <p class="receipt-label">Another project · Inventory file reads</p>
+            <div class="numbers"></div>
+          </div>
+          <a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-cases.zip">Replay without a model ↓</a>
+        </div>
+      </div>
+    </section>
+    <section id="library" class="chapter">
+      <div class="chapter-label"><span>03</span>Library</div>
+      <h2>One definition, many implementations.</h2>
+      <p class="library-copy">A fleet and a batch job can load the same swarm text. Choosing a leader for one creates no requirement for the other. The protocol keeps the meaning of success stable while implementation choices stay local.</p>
+      <div class="definitions">
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/telosfold.zh-CN.md"><span class="index">000</span><strong>Telosfold</strong><span>Take a short request through implementation, checks and corrections.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/swarm.zh-CN.md"><span class="index">001</span><strong>Swarm</strong><span>Coordinate contributions. Change one member’s input and measure the group’s response.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/preview.zh-CN.md"><span class="index">002</span><strong>Preview</strong><span>Show what would change or fail before committing anything.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/resume.zh-CN.md"><span class="index">003</span><strong>Resume</strong><span>Reuse verified work after an interruption and match a clean run.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/undo.zh-CN.md"><span class="index">004</span><strong>Undo</strong><span>Reverse one operation, keep unrelated work and flag conflicting edits.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/offline.zh-CN.md"><span class="index">005</span><strong>Offline</strong><span>Keep a core task working without a connection, in the right scope.</span><span aria-hidden="true">↗</span></a>
+        <a class="definition" href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/incremental.zh-CN.md"><span class="index">006</span><strong>Incremental</strong><span>Recompute affected work and compare it with a full run.</span><span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="ending">Something else in mind? Telosfold asks the agent to define success and a counterexample for this project, then implement the idea. <a href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/local.zh-CN.md">Read the fallback ↗</a></p>
+    </section>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · MIT</span><a href="../">Swarm demo</a><a href="../review/">Agent review</a><a href="../film/">Film</a><a href="https://github.com/Icather/telosfold-lab">GitHub ↗</a></footer>
+</body>
+</html>

@@ -30,4 +30,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/film/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/film/"/>
   </url>
+  <url>
+    <loc>https://icather.github.io/telosfold-lab/start/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/start/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/start/"/>
+  </url>
+  <url>
+    <loc>https://icather.github.io/telosfold-lab/zh/start/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/start/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/start/"/>
+  </url>
 </urlset>
