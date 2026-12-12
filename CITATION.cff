@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Telosfold Lab, please cite this release and specify the protocol version you used."
+type: software
+title: "Telosfold Lab: Testing how one member contributes to a shared outcome"
+authors:
+  - name: "Icather"
+    website: "https://github.com/Icather"
+version: "0.1.0"
+date-released: "2026-12-13"
+repository-code: "https://github.com/Icather/telosfold-lab"
+url: "https://icather.github.io/telosfold-lab/"
+license: MIT
+keywords:
+  - multi-agent systems
+  - agent evaluation
+  - collective behavior
+  - metamorphic testing

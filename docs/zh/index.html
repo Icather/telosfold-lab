@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>哪群鸟会跟着转弯？ · 同契 Telosfold Lab</title>
+  <meta name="description" content="两群看起来完全一样的鸟，其中一群在回放。让一只鸟转弯，看看谁会跟着变，再把同样的检验带给自己的 AI 项目。">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/zh/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/">
+  <meta property="og:title" content="哪群鸟会跟着转弯？">
+  <meta property="og:description" content="其中一群在回放。让一只鸟转弯，看看谁会跟着变。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/zh/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/cover-zh.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="两群白色的纸鸟，各有一只用橙色标出。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../media/mark.png">
+  <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../engine.js" defer></script>
+  <script src="../render.js" defer></script>
+  <script src="../card.js" defer></script>
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="./"><img alt="" width="40" height="40" src="../media/mark.png">Telosfold<span>同契</span></a>
+    <nav aria-label="导航">
+      <a href="#method">实验原理</a>
+      <a href="#use">在项目中试用</a>
+      <a id="language" href="../" lang="en">English</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="question">
+      <h1 id="question">哪群鸟会<em>跟着转弯？</em></h1>
+      <p class="deck">其中一群在回放。让两边的橙色小鸟同时转弯，看看谁会跟着变。</p>
+      <div class="views" id="views">
+        <div class="panel" id="left">
+          <canvas id="canvasA" width="620" height="364" role="button" tabindex="0" aria-label="A 组。点击一只鸟让它转向，也可以用方向键选择，按回车转向。"></canvas>
+          <span class="identifier"><b>A</b><span class="kind"></span></span>
+          <span class="counter"></span>
+        </div>
+        <div class="panel" id="right">
+          <canvas id="canvasB" width="620" height="364" role="button" tabindex="0" aria-label="B 组。点击一只鸟让它转向，也可以用方向键选择，按回车转向。"></canvas>
+          <span class="identifier"><b>B</b><span class="kind"></span></span>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <noscript>交互实验需要 JavaScript。也可以直接阅读<a href="#method">实验原理</a>和<a href="../protocol/swarm.zh-CN.md">集群协议</a>。</noscript>
+      <div class="controls">
+        <div class="control-group transport">
+          <button type="button" id="play" class="round" aria-label="暂停" title="暂停"><span class="pause-icon"></span></button>
+          <button type="button" class="plain" id="reset"><span class="refresh-icon" aria-hidden="true">↻</span> 换一组</button>
+        </div>
+        <button type="button" class="primary" id="turn"><span class="turn-icon" aria-hidden="true">↱</span><span id="action">让一只鸟转弯</span></button>
+        <div class="control-group share">
+          <button type="button" id="share" class="plain"><span class="link-icon" aria-hidden="true"></span><span id="shareText">复制链接</span></button>
+          <a id="download" hidden class="plain" download="telosfold.json">JSON ↓</a>
+        </div>
+      </div>
+      <div class="scrub" hidden>
+        <span id="tick">0 / 120</span>
+        <input type="range" min="0" max="120" step="1" value="0" id="seek" aria-label="回放进度">
+        <span class="key">偏离原路径的同伴</span>
+      </div>
+      <p class="hint" id="hint" role="status">也可以直接点任意一只鸟。两组从完全相同的位置出发。</p>
+      <button id="card" class="result-card" type="button" hidden>保存结果图片 ↓</button>
+      <div class="link-fallback" hidden><input type="text" readonly aria-label="分享链接"></div>
+    </section>
+    <div class="paper">
+      <section class="article" id="method">
+        <div class="caption">实验原理</div>
+        <div>
+          <h2>回放也曾通过验收。</h2>
+          <p>我们验收一段由 AI 写出的鸟群程序时，把实时运动换成了预录轨迹。验收器仍然给出通过。直到单独改变一只鸟的朝向，我们才看出两者的区别。你可以在这里用一份新的模拟重做这个实验。</p>
+          <p>浏览器先存下一段没有干预的飞行。两组各选同一只鸟，让它的朝向相对原轨迹偏转 110°，持续 15 步。一组的同伴可以实时响应。另一组里，被选中的鸟仍在运动，其余成员沿存好的轨迹飞行。</p>
+          <details>
+            <summary>数字是怎么算的？</summary>
+            <p>观察接下来的 120 步。一只同伴只要有一次与原轨迹同一时刻的位置相差至少 3 个模拟单位，就标成金色，计入一次。直接被改变的那只鸟不计。模拟空间大小固定为 620 × 364，与屏幕尺寸无关。</p>
+            <p>响应说明这只鸟影响了同伴。要判断这种影响对协作有无用处，还要独立核对整体结果。没有明显响应时，也要考虑干预太小或其他成员已经接替的可能。</p>
+            <p>用 JSON 按钮下载记录，在仓库中运行 <code>node verify.cjs telosfold.json</code>，可以重新计算两组轨迹。<a href="https://github.com/Icather/telosfold-lab/blob/main/docs/engine.js">查看计算方法 ↗</a></p>
+          </details>
+          <div class="batch">
+            <h3>把 48 只鸟逐一试遍</h3>
+            <p>选定四个起点。让每只鸟分别向两个方向转弯，再做一次不转弯的对照。全部 576 次实验均在本机浏览器内完成。</p>
+            <div class="actions"><button type="button" class="outlined" id="batch-run" data-script="../sweep.js">运行全部实验</button>
+              <progress id="batch-progress" max="576" value="0" aria-label="已完成的实验" hidden></progress>
+              <a id="batch-data" download="telosfold-sweep.json" hidden>下载数据 ↓</a>
+            </div>
+            <p id="batch-status" role="status" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="article" id="use">
+        <div class="caption">在项目中试用</div>
+        <div>
+          <h2>你的智能体会听取意见吗？</h2>
+          <p>把审核者的意见从“通过”改成“退回”，稿件还会进入发布队列吗？先写下预期，再从干净的输入开始，把两种情况各运行两次。</p>
+          <div class="code"><code>python telosfold.py</code><button type="button" id="copyCommand" class="copy">复制</button></div>
+          <div class="output"><code>editor &nbsp; published → drafts<br>replay &nbsp; published → published</code></div>
+          <p>下载<a href="https://github.com/Icather/telosfold-lab/blob/main/telosfold.py">单文件 Python 工具</a>在本机运行。示例内置两种处理方式，只用标准库。<a href="https://github.com/Icather/telosfold-lab/blob/main/README.zh-CN.md#接入自己的项目">接入自己的项目 ↗</a></p>
+          <h3>把协议交给编程智能体</h3>
+          <p>将同一份协议加载到项目中，让 AI 实现一个共同结果，说明各成员怎样作出贡献，并用新的输入复验。每个项目都可以选择自己的协作方式。</p>
+          <div class="actions"><a class="outlined" href="../protocol/swarm.zh-CN.md" download="集群协议.md">下载集群协议 ↓</a><button id="copyProtocol" class="plain" type="button">复制原文和委托语</button></div>
+          <p class="copy-note" id="copyNote" role="status"></p>
+          <textarea id="manual" class="manual" rows="5" hidden readonly aria-label="协议和委托语"></textarea>
+        </div>
+      </section>
+      <section class="article" id="evidence">
+        <div class="caption">实验记录</div>
+        <div>
+          <h2>一份协议，三个项目。</h2>
+          <p>我们用 8 个独立的 Sol 会话，检验同一份文本能否引导不同项目发展出可验证的协作能力。4 个会话收到最终版本，分别交付了两种鸟群实现、一个三成员编队和一个双进程词频程序。</p>
+          <p>两个未加载协议的对照组也实现了协作。这批实验支持协议在这些项目间的迁移。样本量还不足以估计它对成功率的影响。</p>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/blob/main/EXPERIMENTS.zh-CN.md">查看数据和结论边界 ↗</a>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/issues/new?template=case.yml">提交一个反例 ↗</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · 同契</span><a href="https://github.com/Icather/telosfold-lab/blob/main/LICENSE">MIT</a><a href="https://github.com/Icather/telosfold-lab">源码 ↗</a></footer>
+</body>
+</html>

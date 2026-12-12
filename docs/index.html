@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which flock is live? · Telosfold Lab</title>
+  <meta name="description" content="Two identical flocks, one replay. Turn a single bird, measure which neighbors respond, then try the same test on your own AI agents.">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/">
+  <meta property="og:title" content="Which flock is live?">
+  <meta property="og:description" content="One is a replay. Turn one bird and see who follows.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two flocks of white paper birds with one orange bird highlighted in each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="media/mark.png">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="render.js" defer></script>
+  <script src="card.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="./"><img alt="" width="40" height="40" src="media/mark.png">Telosfold<span>Lab</span></a>
+    <nav aria-label="Navigation">
+      <a href="#method">How it works</a>
+      <a href="#use">Test your agents</a>
+      <a id="language" href="zh/" lang="zh-Hans">中文</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="question">
+      <h1 id="question">Which flock is <em>live?</em></h1>
+      <p class="deck">One is a replay. Turn the orange bird in both flocks and watch its neighbors.</p>
+      <div class="views" id="views">
+        <div class="panel" id="left">
+          <canvas id="canvasA" width="620" height="364" role="button" tabindex="0" aria-label="Flock A. Click a bird to turn it, or use the arrow keys to select and Enter to turn."></canvas>
+          <span class="identifier"><b>A</b><span class="kind"></span></span>
+          <span class="counter"></span>
+        </div>
+        <div class="panel" id="right">
+          <canvas id="canvasB" width="620" height="364" role="button" tabindex="0" aria-label="Flock B. Click a bird to turn it, or use the arrow keys to select and Enter to turn."></canvas>
+          <span class="identifier"><b>B</b><span class="kind"></span></span>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <noscript>This interactive test needs JavaScript. You can still read the <a href="#method">method</a> and <a href="protocol/swarm.md">protocol</a>.</noscript>
+      <div class="controls">
+        <div class="control-group transport">
+          <button type="button" id="play" class="round" aria-label="Pause" title="Pause"><span class="pause-icon"></span></button>
+          <button type="button" class="plain" id="reset"><span class="refresh-icon" aria-hidden="true">↻</span> New pair</button>
+        </div>
+        <button type="button" class="primary" id="turn"><span class="turn-icon" aria-hidden="true">↱</span><span id="action">Turn one bird</span></button>
+        <div class="control-group share">
+          <button type="button" id="share" class="plain"><span class="link-icon" aria-hidden="true"></span><span id="shareText">Copy link</span></button>
+          <a id="download" hidden class="plain" download="telosfold.json">JSON ↓</a>
+        </div>
+      </div>
+      <div class="scrub" hidden>
+        <span id="tick">0 / 120</span>
+        <input type="range" min="0" max="120" step="1" value="0" id="seek" aria-label="Replay frame">
+        <span class="key">Peers off their original path</span>
+      </div>
+      <p class="hint" id="hint" role="status">Or pick any bird in either flock. Both start from the same positions.</p>
+      <button id="card" class="result-card" type="button" hidden>Save result as image ↓</button>
+      <div class="link-fallback" hidden><input type="text" readonly aria-label="Shareable link"></div>
+    </section>
+    <div class="paper">
+      <section class="article" id="method">
+        <div class="caption">The experiment</div>
+        <div>
+          <h2>Motion can fool us.</h2>
+          <p>We built a test for an AI-generated flock. A recording passed it, too. A change to one bird exposed the difference. You can repeat that experiment here with a new simulation.</p>
+          <p>For each run, the browser saves an untouched flight. It turns the same bird by 110° for 15 ticks in both panels. In one flock, neighbors can react. In the other, the selected bird still moves while its peers follow the saved flight.</p>
+          <details>
+            <summary>What does the count measure?</summary>
+            <p>Each peer counts once if it strays at least 3 simulation units from its own untouched path at the same tick, within 120 ticks. The selected bird is excluded. All distances use a 620 × 364 world, regardless of screen size. Gold marks the peers that crossed the threshold.</p>
+            <p>A response shows influence in this model. To establish useful cooperation, a project also needs an independent check on the shared outcome. A quiet response may mean the input had little effect or that another member compensated.</p>
+            <p>Download a result using JSON. In the repository run <code>node verify.cjs telosfold.json</code> to recompute both flights. <a href="https://github.com/Icather/telosfold-lab/blob/main/docs/engine.js">Read the equations ↗</a></p>
+          </details>
+          <div class="batch">
+            <h3>Try all 48 birds</h3>
+            <p>Test each bird in both directions, plus a no-turn control, at four starting points. Your browser runs all 576 trials locally.</p>
+            <div class="actions"><button type="button" class="outlined" id="batch-run" data-script="sweep.js">Run all trials</button>
+              <progress id="batch-progress" max="576" value="0" aria-label="Trials completed" hidden></progress>
+              <a id="batch-data" download="telosfold-sweep.json" hidden>Results ↓</a>
+            </div>
+            <p id="batch-status" role="status" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="article" id="use">
+        <div class="caption">In your project</div>
+        <div>
+          <h2>Would your agents notice?</h2>
+          <p>Change a reviewer's answer from “approved” to “revise”. Does the draft stay out of the publishing queue? Write down the expected change, then run both cases twice with fresh inputs.</p>
+          <div class="code"><code>python telosfold.py</code><button type="button" id="copyCommand" class="copy">Copy</button></div>
+          <div class="output"><code>editor &nbsp; published → drafts<br>replay &nbsp; published → published</code></div>
+          <p>Run the <a href="https://github.com/Icather/telosfold-lab/blob/main/telosfold.py">one-file Python check</a> locally. It includes both workflows and uses only the standard library. <a href="https://github.com/Icather/telosfold-lab#try-it-on-your-own-workflow">Connect your own workflow ↗</a></p>
+          <h3>Give your coding agent the protocol</h3>
+          <p>Attach the protocol to your project. Ask the agent to implement a shared outcome, show how members contribute and verify the result on a fresh input. Each project chooses its own coordination method.</p>
+          <div class="actions"><a class="outlined" href="protocol/swarm.md" download="swarm.md">Download protocol ↓</a><button id="copyProtocol" class="plain" type="button">Copy with prompt</button></div>
+          <p class="copy-note" id="copyNote" role="status"></p>
+          <textarea id="manual" class="manual" rows="5" hidden readonly aria-label="Protocol and prompt"></textarea>
+        </div>
+      </section>
+      <section class="article" id="evidence">
+        <div class="caption">Field notes</div>
+        <div>
+          <h2>One protocol, three projects.</h2>
+          <p>In eight isolated Sol sessions, we tested whether a single text could guide different projects toward a verifiable collective outcome. Four sessions used the final wording. They produced two independent flock implementations, a three-member formation and a two-process word counter.</p>
+          <p>Two controls also built working systems without the protocol. The study demonstrates transfer in these examples. The sample is too small to estimate a lift in success rate.</p>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/blob/main/EXPERIMENTS.md">Inspect the evidence and limits ↗</a>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/issues/new?template=case.yml">Contribute a counterexample ↗</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · 同契</span><a href="https://github.com/Icather/telosfold-lab/blob/main/LICENSE">MIT</a><a href="https://github.com/Icather/telosfold-lab">Source ↗</a></footer>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{
+  "earlier-flock": {
+    "response": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "observed",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "above 30 degrees",
+        "above 30 degrees",
+        "below 30 degrees"
+      ]
+    },
+    "fixed_tape": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "unchanged",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees"
+      ]
+    }
+  },
+  "flock-1": {
+    "response": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "observed",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "above 30 degrees",
+        "above 30 degrees",
+        "below 30 degrees"
+      ]
+    },
+    "fixed_tape": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "unchanged",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees"
+      ]
+    }
+  },
+  "flock-2": {
+    "response": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "observed",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "above 30 degrees",
+        "above 30 degrees",
+        "below 30 degrees"
+      ]
+    },
+    "fixed_tape": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "neighbor",
+      "status": "unchanged",
+      "expected": [
+        "below 30 degrees",
+        "above 30 degrees"
+      ],
+      "observations": [
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees",
+        "below 30 degrees"
+      ]
+    }
+  },
+  "counter": {
+    "response": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "second",
+      "status": "observed",
+      "expected": [
+        "full tally",
+        "overlap rejected"
+      ],
+      "observations": [
+        "full tally",
+        "overlap rejected",
+        "overlap rejected",
+        "full tally"
+      ]
+    }
+  },
+  "formation": {
+    "response": {
+      "version": 1,
+      "order": "ABBA",
+      "member": "leader",
+      "status": "observed",
+      "expected": [
+        true,
+        false
+      ],
+      "observations": [
+        true,
+        false,
+        false,
+        true
+      ]
+    }
+  }
+}

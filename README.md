@@ -1,0 +1,91 @@
+# Telosfold Lab · 同契
+
+**If one agent changed its mind, would the others notice?**
+
+[Try the experiment](https://icather.github.io/telosfold-lab/) · [简体中文](README.zh-CN.md) · [Swarm Protocol](docs/protocol/swarm.md) · [Results and limits](EXPERIMENTS.md)
+
+[![Two flocks start together. Turn one orange bird. Its neighbors turn gold in the live flock while the recorded neighbors stay on course.](docs/media/preview.gif)](https://icather.github.io/telosfold-lab/?v=1&s=31&t=45&b=23&a=110&run=1)
+
+A test we wrote for an AI-built flock passed a recording. We changed **one neighbor's heading** and measured another bird. Only the live flock responded. [Replay the run above](https://icather.github.io/telosfold-lab/?v=1&s=31&t=45&b=23&a=110&run=1) or [pick your own bird](https://icather.github.io/telosfold-lab/).
+
+Telosfold gives coding agents a reusable definition of a capability. The first protocol, **Swarm**, asks for a shared outcome, evidence of how members contribute and a way to repeat the result in normal use. A flock can use local neighbors. A formation can follow a leader. Both answer the same three questions.
+
+## Run a check in 30 seconds
+
+Python 3.10+ with the standard library. No model, API key or package install.
+
+```sh
+git clone https://github.com/Icather/telosfold-lab.git
+cd telosfold-lab
+python telosfold.py
+```
+
+```text
+editor   published -> drafts  [observed]
+replay   published -> published  [unchanged]
+```
+
+Both workflows publish an approved draft. Now the reviewer asks for a revision. Only the first workflow keeps the draft out of the publishing queue.
+
+Try `python -m examples.word_count` for a harder case. Two processes read line 1 twice. The final word counts are **exactly right**. Checking which lines were dispatched catches the missing work.
+
+## Try it on your own workflow
+
+Copy [telosfold.py](telosfold.py) into your tests. Choose an outcome you can observe independently of what the agent says. Predict both answers before running the check.
+
+```python
+from telosfold import probe
+
+def run(messages):
+    # Replace this function with a fresh, isolated run of your workflow.
+    return {"queue": "published" if messages["reviewer"] == "approved" else "drafts"}
+
+result = probe(
+    run,
+    inputs={"author": "ready", "reviewer": "approved"},
+    member="reviewer",
+    replace_with="revise",
+    observe=lambda output: output["queue"],
+    expect=("published", "drafts"),
+)
+result.require()
+```
+
+`probe` calls your function **four times**. A is the original input. B changes a single member's contribution. Each call gets a fresh copy, in A, B, B, A order. Use JSON values, a resettable fixture and fixed randomness. Stub external actions such as publishing, billing and email. The probe does not roll back application state.
+
+| Status | What happened |
+| --- | --- |
+| `observed` | Both predicted observations repeated. |
+| `unchanged` | The baseline matched and changing the contribution had no visible effect. Check for redundancy or a weak intervention. |
+| `unexpected` | The observation changed in a different way. |
+| `baseline_mismatch` | Even the original case missed its prediction. |
+| `unstable` | Repeating the same case gave different observations. |
+
+`result.as_dict()` reports the prediction and four observations. `require()` raises on every status except `observed`. Exceptions in the workflow propagate. With failover, check **who completed the work** as well as the final answer. A response alone cannot establish useful cooperation.
+
+## Give your coding agent a goal
+
+Attach the [Swarm Protocol v0.1.2](docs/protocol/swarm.md) or the [tested Chinese original](docs/protocol/swarm.zh-CN.md) and send one request.
+
+> Load the Swarm Protocol for this project and work toward a verifiable outcome.
+
+Keep local decisions in your project. Choosing a leader here creates no requirement for another project. Remove the active reference to stop applying the protocol. You decide which changes to keep.
+
+## What we tested
+
+Four independent runs with the same Chinese protocol produced two flocks, a three-member formation and a two-process counter. **Both no-protocol controls also worked.** The [eight-session study](EXPERIMENTS.md) shows how one definition traveled across three codebases. It cannot estimate a success-rate improvement.
+
+The [browser experiment](https://icather.github.io/telosfold-lab/#method) is a new, deterministic simulation. Run all 576 trials there or use Node.js 22+ in this checkout.
+
+```sh
+node verify.cjs examples/telosfold.json
+node evidence/sweep.cjs --check
+node --test tests/engine.test.cjs
+python -m unittest discover -s tests
+```
+
+## Find a case we missed
+
+Can a system pass this check while members ignore each other? Can a real team compensate so well that nothing appears to change? [Share a small counterexample](https://github.com/Icather/telosfold-lab/issues/new?template=case.yml) or [contribute a test](CONTRIBUTING.md). English and Chinese are welcome.
+
+[MIT](LICENSE) for original code, protocol and artwork. The [bundled fonts](docs/fonts) have their own SIL Open Font Licenses. [Cite the lab](CITATION.cff).

@@ -1,0 +1,43 @@
+{
+  "version": "flock-1",
+  "seed": 31,
+  "frame": 0,
+  "bird": 23,
+  "turn": 110,
+  "peers": 47,
+  "ticks": 120,
+  "hold": 15,
+  "threshold": 3,
+  "order": [
+    "live",
+    "replay"
+  ],
+  "live": {
+    "affected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      18,
+      19,
+      20,
+      21,
+      22,
+      24,
+      37,
+      38,
+      39,
+      40
+    ],
+    "max": 19.174
+  },
+  "replay": {
+    "affected": [],
+    "max": 0
+  }
+}

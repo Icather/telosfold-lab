@@ -1,0 +1,35 @@
+name: Counterexample · 提交反例
+description: Show where a test misread cooperation. 欢迎描述一次误判。
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 中文. A small synthetic case is enough. Please omit secrets, private logs, paths and third-party source.
+        请使用可公开的最小例子，移除密钥、私人日志、本机路径和第三方代码。
+  - type: textarea
+    id: goal
+    attributes:
+      label: Shared outcome · 共同结果
+      description: What should the members accomplish together? 成员一起达成什么才算成功？
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: One change · 一项改动
+      description: Which contribution changed? What stayed fixed? 只改了哪个成员的什么贡献？保持了什么条件？
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Prediction and observation · 预期和实测
+      description: What did you expect, and what happened in each case? 为何认为可能误判？
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: Reproduction · 复现方法
+      description: Include a demo link or a minimal test, plus the version if available. 可提供实验链接、最小测试及版本。
