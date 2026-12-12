@@ -160,4 +160,41 @@
   json("adaptations").then(results).catch(() => {
     $("#observations").textContent = t("请下载复验包查看记录。", "Download the replay kit for the original records.");
   });
+
+  const movie = $("#watch");
+  const video = movie.querySelector("video");
+  if (typeof movie.showModal === "function") {
+    function show(play) {
+      if (!movie.open) movie.showModal();
+      if (play) video.play().catch(() => {});
+    }
+    $("#watch-link").onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(true);
+    };
+    $("#close-clip").onclick = () => movie.close();
+    $("#watch-proof").onclick = () => movie.close();
+    movie.onclose = () => {
+      video.pause();
+      if (location.hash === "#watch") history.replaceState(null, "", location.pathname);
+    };
+    $("#share-film").onclick = async event => {
+      const button = event.currentTarget;
+      const link = new URL("#watch", document.querySelector('link[rel="canonical"]').href).href;
+      const label = button.textContent;
+      try {
+        await navigator.clipboard.writeText(link);
+        button.textContent = t("已复制", "Copied");
+        setTimeout(() => { button.textContent = label; }, 1600);
+      } catch {
+        button.textContent = link;
+      }
+    };
+    if (location.hash === "#watch") show(false);
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#watch") show(false);
+      else if (movie.open) movie.close();
+    });
+  }
 })();

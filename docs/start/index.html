@@ -21,8 +21,8 @@
   <link rel="icon" href="../media/mark.png">
   <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=020">
-  <link rel="stylesheet" href="../start.css?v=020">
-  <script src="../start.js?v=020" defer></script>
+  <link rel="stylesheet" href="../start.css?v=020film">
+  <script src="../start.js?v=020film" defer></script>
 </head>
 <body class="start">
   <header class="mast wrap">
@@ -45,7 +45,7 @@
           <a class="action solid" href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-starter.zip">Download starter <span aria-hidden="true">↓</span></a>
           <a class="action subtle" href="#install">Use your project <span aria-hidden="true">↘</span></a>
         </div>
-        <p class="detail">MIT license · Desktop, CLI and a sample project</p>
+        <p class="detail"><a href="../media/lesson-en.mp4" id="watch-link" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the 26s case</a> MIT · Desktop, CLI and example</p>
       </div>
       <div class="composer">
         <div class="compose-head">
@@ -135,6 +135,22 @@
       <p class="ending">Something else in mind? Telosfold asks the agent to define success and a counterexample for this project, then implement the idea. <a href="https://github.com/Icather/telosfold-lab/blob/main/docs/protocol/local.zh-CN.md">Read the fallback ↗</a></p>
     </section>
   </main>
+  <dialog id="watch" aria-labelledby="watch-name">
+    <div class="movie-head">
+      <h2 id="watch-name">One request, three features</h2>
+      <button id="close-clip" type="button" autofocus>Close ×</button>
+    </div>
+    <video controls playsinline preload="none" width="1080" height="1920" poster="../media/lesson-en.jpg" aria-label="The lesson shelf test">
+      <source src="../media/lesson-en.mp4" type="video/mp4">
+      <track kind="captions" label="English" src="../media/lesson-en.vtt" srclang="en">
+      <a href="../media/lesson-en.mp4">Download video</a>
+    </video>
+    <div class="movie-foot">
+      <a href="../media/lesson-en.mp4" download="Telosfold-One-sentence.mp4">Download ↓</a>
+      <a href="#cases" id="watch-proof">Evidence ↘</a>
+      <button id="share-film" type="button">Copy link</button>
+    </div>
+  </dialog>
   <footer class="wrap"><span>Telosfold Lab · MIT</span><a href="../">Swarm demo</a><a href="../review/">Agent review</a><a href="../film/">Film</a><a href="https://github.com/Icather/telosfold-lab">GitHub ↗</a></footer>
 </body>
 </html>

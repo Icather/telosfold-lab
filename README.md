@@ -4,6 +4,8 @@
 
 > Let me resume a lesson import, read offline and undo the last import.
 
+[Watch the 26-second case](https://icather.github.io/telosfold-lab/start/#watch) · [Download the film](https://icather.github.io/telosfold-lab/media/lesson-en.mp4)
+
 That was the whole request, translated from Chinese. **Say what capability you want. Let your coding agent decide how to build it in your project.** Telosfold provides portable definitions of success and counterexamples. The agent works through the existing interface, runs checks and corrects failures.
 
 We killed the import before lesson three, then made the first two source files unavailable. On restart, all four lessons matched a clean import byte for byte. The agent’s own tests also missed a bug that served another class’s lesson. [See the failure and the next attempt](CASES.md).
@@ -30,6 +32,8 @@ The tool uses Python 3.10+. Standalone adaptation also needs a signed-in Codex C
 Have your own protocol? Put a trusted Markdown file in `.telosfold/custom/` after connecting. Mention its filename without `.md` in the request. Move it out to deactivate it.
 
 ## Seven protocols
+
+[Compare two implementations of the same preview protocol](TRIALS.md) and inspect the seven development trials.
 
 | Original | What a project must demonstrate |
 | --- | --- |

@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.450
+[Plucked notes] The tests passed. Only class A
+had synced. Why did class B get its lesson?
+
+00:00:03.500 --> 00:00:07.450
+One request. Resume lesson imports,
+read offline and undo the last import.
+
+00:00:07.500 --> 00:00:10.000
+We stopped the process before lesson three
+and removed the first two source files.
+
+00:00:10.050 --> 00:00:12.750
+All four lessons matched a clean import
+byte for byte after resuming.
+
+00:00:12.800 --> 00:00:17.000
+An independent check changed the source.
+Class B received A’s same-named lesson.
+
+00:00:17.050 --> 00:00:21.750
+The revised protocol required a source match.
+The next implementation correctly refused B.
+
+00:00:21.800 --> 00:00:25.950
+Try seven protocols and replay the evidence.
+What should your project do? [Music fades]
