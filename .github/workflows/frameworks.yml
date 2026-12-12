@@ -33,6 +33,6 @@ jobs:
         with:
           node-version: '22'
       - name: Install optional workflow dependencies
-        run: python -m pip install --only-binary=:all: -r examples/frameworks.txt
+        run: "python -m pip install --only-binary=:all: -r examples/frameworks.txt"
       - name: Compare the reviewer log and the publisher's outbox
         run: python evidence/frameworks.py --check
