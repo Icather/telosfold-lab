@@ -26,6 +26,9 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           python build_app.py
+          python -m examples.extensions.build_finder
+          python dist/telosfold-finder.pyz --help
+          (cd examples/extensions/finder && python -B -m unittest discover -s tests)
           python dist/telosfold.pyz list
           python dist/telosfold.pyz -C starter --plan "Add an incremental mode"
           python -m zipfile -e dist/telosfold-cases.zip dist/cases

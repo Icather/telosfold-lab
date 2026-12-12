@@ -23,6 +23,8 @@ The Chinese 002 original used in both trials has SHA-256 `b499e57513d4f8f4e71bec
 
 ## What ran
 
+The seven development runs below preceded a separate [test of a custom definition in the released desktop app](examples/extensions/README.md). That later trial added deduplication to a fresh inventory without changing the runner.
+
 The cases below produced seven candidates for four tools. **Two tools came from this repository.** The other two are small original examples. We requested `gpt-6.2-sol` through a signed-in Codex CLI. The requested model name is recorded locally. We have no independent attestation of server-side model identity. Two earlier attempts stopped at command approval without producing edits. We then separated model generation from host execution. These are development trials across runner revisions.
 
 | Starting point | Request, translated | Selected definitions alongside 000 | Independent observation |
@@ -46,6 +48,8 @@ The inputs to the first two trials were subsets of the [same public revision](ht
 遇到阻碍时，打包器用非零状态报告父目录被占用。清单工具则指出缓存写入受阻、后续清单会被跳过。两者通过[同一组独立检查](tests/test_shared_preview.py)。其中一方的退出码约定不会变成另一方的义务。这也是 000 同契对自身提出的验收要求。
 
 ### 实验输入与范围
+
+下列 7 份候选实现来自开发期。发布后还用正式桌面入口做了[一次外部去重协议实测](examples/extensions/README.md#给清单工具装上去重)，未修改同契程序。
 
 前两项取自同契公开仓库同一个提交的两个工具，另两项是自写的小型样例。用本机 Codex CLI 请求 Sol。早期有两次启动在命令审批阶段中止，没有生成改动。改为让模型返回结构化编辑、宿主独立执行检查后，一共得到 7 份候选实现。开发过程中调整过运行器。以下是交给 AI 的功能要求。
 

@@ -31,6 +31,8 @@ The tool uses Python 3.10+. Standalone adaptation also needs a signed-in Codex C
 
 Have your own protocol? Put a trusted Markdown file in `.telosfold/custom/` after connecting. Mention its filename without `.md` in the request. Move it out to deactivate it.
 
+**Try a finished tool.** [Duplicate finder](examples/extensions/README.md) came from an external Markdown definition and one sentence. Use it locally without a model, or bring the same definition to a different project.
+
 ## Seven protocols
 
 [Compare two implementations of the same preview protocol](TRIALS.md) and inspect the seven development trials.
