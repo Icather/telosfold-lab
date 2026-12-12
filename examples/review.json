@@ -1,0 +1,10 @@
+{
+  "inputs": {
+    "author": { "slug": "daylight", "ready": true },
+    "reviewer": "approved"
+  },
+  "member": "reviewer",
+  "replace_with": "revise",
+  "observe": ["outbox", "publish"],
+  "expect": [["daylight"], []]
+}

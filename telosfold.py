@@ -8,6 +8,10 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, dataclass
 import json
+import math
+from pathlib import Path
+import subprocess
+import sys
 from typing import Any, Callable, Mapping
 
 
@@ -114,10 +118,80 @@ def demo() -> list[Result]:
     return [probe(editor, **options), probe(replay, **options)]
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Try the two local review pipelines.")
+def _parse(data: bytes) -> Any:
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate JSON key")
+        return result
+
+    result = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique)
+    _json(result)  # Also reject non-finite numbers, including in unobserved fields.
+    return result
+
+
+def check_command(case: dict, command: list[str], timeout: float = 30) -> Result:
+    """Run a trusted command four times via UTF-8 JSON stdin/stdout, without a shell."""
+    fields = {"inputs", "member", "replace_with", "observe", "expect"}
+    if not isinstance(case, dict) or set(case) != fields or not isinstance(case["inputs"], dict):
+        raise ValueError("Expected inputs (object), member, replace_with, observe and expect")
+    if not command or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Provide a command and a positive, finite timeout")
+    path = case["observe"]
+    if not isinstance(path, list) or not all(
+        isinstance(key, str) or (type(key) is int and key >= 0) for key in path
+    ):
+        raise ValueError("observe must be a list of keys or nonnegative array indices")
+
+    def run(messages):
+        completed = subprocess.run(
+            command, input=(_json(messages, sort_keys=False) + "\n").encode("utf-8"),
+            stdout=subprocess.PIPE, timeout=timeout,
+        )
+        if completed.returncode:
+            raise ValueError(f"Workflow exited with code {completed.returncode}")
+        return _parse(completed.stdout)
+
+    def observe(output):
+        for key in path:
+            if isinstance(key, str) and isinstance(output, dict) and key in output:
+                output = output[key]
+            elif type(key) is int and isinstance(output, list) and key < len(output):
+                output = output[key]
+            else:
+                raise ValueError("observe path did not resolve on the workflow output")
+        return output
+
+    return probe(run, **{**case, "observe": observe})
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Change one contribution and check the outcome.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable observations.")
-    flags = parser.parse_args()
+    check = parser.add_subparsers(dest="action").add_parser(
+        "check", help="Run a JSON workflow", usage="%(prog)s [--json] CASE -- COMMAND [ARG ...]"
+    )
+    check.add_argument("case", type=Path, help="Path to a JSON case")
+    check.add_argument("--timeout", type=float, default=30, help="Seconds per call (default 30)")
+    check.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    split = argv.index("--") if "--" in argv else len(argv)
+    flags = parser.parse_args(argv[:split])
+    if flags.action == "check":
+        if not argv[split+1:]:
+            check.error("Use -- followed by your trusted command")
+        try:
+            result = check_command(_parse(flags.case.read_bytes()), argv[split+1:], flags.timeout)
+        except subprocess.TimeoutExpired:
+            check.error("Workflow timed out")
+        except (OSError, ValueError, TypeError) as exc:
+            check.error(str(exc))
+        if flags.json:
+            print(json.dumps(result.as_dict(), indent=2))
+        else:
+            print(f"{result.member}: {result.status}  ABBA {json.dumps(result.observations)}")
+        return 0 if result.passed else 1
+    if split < len(argv):
+        parser.error("Use check CASE before -- COMMAND")
     examples = dict(zip(("editor", "replay"), demo()))
     if flags.json:
         print(json.dumps({name: r.as_dict() for name, r in examples.items()}, indent=2))
@@ -127,3 +201,8 @@ if __name__ == "__main__":
     examples["editor"].require()
     if examples["replay"].status != "unchanged":
         raise AssertionError("The replay control should ignore the reviewer.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -40,7 +40,7 @@
   <main>
     <section class="wrap hero" aria-labelledby="question">
       <h1 id="question">哪群鸟会<em>跟着转弯？</em></h1>
-      <p class="deck">其中一群在回放。让两边的橙色小鸟同时转弯，看看谁会跟着变。</p>
+      <p class="deck">其中一群在回放。让两边的<span style="white-space:nowrap">橙色小鸟</span>同时转弯，看看谁会跟着变。</p>
       <div class="views" id="views">
         <div class="panel" id="left">
           <canvas id="canvasA" width="620" height="364" role="button" tabindex="0" aria-label="A 组。点击一只鸟让它转向，也可以用方向键选择，按回车转向。"></canvas>
@@ -105,7 +105,7 @@
           <p>把审核者的意见从“通过”改成“退回”，稿件还会进入发布队列吗？先写下预期，再从干净的输入开始，把两种情况各运行两次。</p>
           <div class="code"><code>python telosfold.py</code><button type="button" id="copyCommand" class="copy">复制</button></div>
           <div class="output"><code>editor &nbsp; published → drafts<br>replay &nbsp; published → published</code></div>
-          <p>下载<a href="https://github.com/Icather/telosfold-lab/blob/main/telosfold.py">单文件 Python 工具</a>在本机运行。示例内置两种处理方式，只用标准库。<a href="https://github.com/Icather/telosfold-lab/blob/main/README.zh-CN.md#接入自己的项目">接入自己的项目 ↗</a></p>
+          <p><a href="https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-kit.zip">下载入门包 ↓</a>，解压后用 Python 3.10 或更新版本在包内运行上面的命令。两种示例都在本机运行。能读写 JSON 的其他语言程序也可以直接接入。<a href="https://github.com/Icather/telosfold-lab/blob/main/README.zh-CN.md#接入自己的项目">接入自己的项目 ↗</a></p>
           <h3>把协议交给编程智能体</h3>
           <p>将同一份协议加载到项目中，让 AI 实现一个共同结果，说明各成员怎样作出贡献，并用新的输入复验。每个项目都可以选择自己的协作方式。</p>
           <div class="actions"><a class="outlined" href="../protocol/swarm.zh-CN.md" download="集群协议.md">下载集群协议 ↓</a><button id="copyProtocol" class="plain" type="button">复制原文和委托语</button></div>

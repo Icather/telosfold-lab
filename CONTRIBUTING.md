@@ -22,6 +22,7 @@ python -m unittest discover -s tests -v
 node --test tests/engine.test.cjs
 node verify.cjs examples/telosfold.json
 node evidence/sweep.cjs --check
+python build_kit.py
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 

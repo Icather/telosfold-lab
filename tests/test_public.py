@@ -3,8 +3,12 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
+import tempfile
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
+from zipfile import ZipFile
+
+from build_kit import FILES, build
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +37,17 @@ class Page(HTMLParser):
 
 
 class PublicTests(unittest.TestCase):
+    def test_kit_is_self_contained_and_reproducible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = build(Path(tmp))
+            first = path.read_bytes()
+            self.assertEqual(build(Path(tmp)).read_bytes(), first)
+            with ZipFile(path) as kit:
+                self.assertIsNone(kit.testzip())
+                self.assertEqual(kit.namelist(), ["telosfold-kit/" + name for name in FILES])
+                for name in FILES:
+                    self.assertEqual(kit.read("telosfold-kit/" + name), (ROOT / name).read_bytes())
+
     def test_historical_protocol_bytes(self):
         digest = sha256((SITE / "protocol/swarm.zh-CN.md").read_bytes()).hexdigest()
         for file in ("EXPERIMENTS.md", "EXPERIMENTS.zh-CN.md"):

@@ -2,7 +2,7 @@
 
 **如果一个智能体改变了主意，其他成员会发现吗？**
 
-[亲手做实验](https://icather.github.io/telosfold-lab/zh/) · [English](README.md) · [集群协议](docs/protocol/swarm.zh-CN.md) · [实验与局限](EXPERIMENTS.zh-CN.md)
+[亲手做实验](https://icather.github.io/telosfold-lab/zh/) · [English](README.md) · [集群协议](docs/protocol/swarm.zh-CN.md) · [实验与局限](EXPERIMENTS.zh-CN.md) · [自动复验](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
 
 [![两群鸟同时起飞。让橙色小鸟转弯，实时组中偏离原路径的同伴变为金色，回放组的同伴仍沿原轨迹飞行。](docs/media/preview.gif)](https://icather.github.io/telosfold-lab/zh/?v=1&s=31&t=45&b=23&a=110&run=1)
 
@@ -12,7 +12,7 @@
 
 ## 用 30 秒跑一次检查
 
-使用 Python 3.10 或更新版本，只依赖标准库。无需模型、密钥或额外安装包。
+使用 Python 3.10 或更新版本，只依赖标准库。可[下载入门包](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-kit.zip)，解压后在包内运行 `python telosfold.py`，也可以克隆仓库。
 
 ```sh
 git clone https://github.com/Icather/telosfold-lab.git
@@ -30,6 +30,21 @@ replay   published -> published  [unchanged]
 再试试 `python -m examples.word_count`。两个进程重复读了第一行，合并的词频却**完全正确**。查一下每个进程实际分到了哪一行，才发现第二行从未被处理。
 
 ## 接入自己的项目
+
+### 任何能读写 JSON 的语言
+
+下面的例子使用 Node.js 22 或更新版本。第二条命令预期以退出码 1 失败。它的日志记录了新审核意见，但稿子仍然进入发布队列。
+
+```sh
+python telosfold.py check examples/review.json -- node examples/editor.cjs
+python telosfold.py check examples/review.json -- node examples/editor.cjs --replay
+```
+
+改写 [review.json](examples/review.json)，将 `--` 后面的内容换成可信的项目测试命令。每次启动一个新进程，从标准输入读一个 UTF-8 JSON 对象，向标准输出写一个 JSON 值。运行日志请写到标准错误。`observe` 数组按对象键或数组下标定位要观察的值，空数组 `[]` 表示检查完整输出。
+
+在分隔符前加 `--json` 可输出机器可读的报告。每次调用默认超时 30 秒，可用 `--timeout 60` 调整。退出码 `0` 表示符合预期，`1` 表示检查未通过，`2` 表示参数或执行错误。请在测试环境使用，工具会以你的权限执行四次指定的命令。
+
+### Python 函数
 
 把 [telosfold.py](telosfold.py) 放进测试目录。选一个能独立观察的后果，先写下两种情况下各自应该看到什么。
 

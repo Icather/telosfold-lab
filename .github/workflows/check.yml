@@ -27,6 +27,11 @@ jobs:
           python -m unittest discover -s tests -v
           python telosfold.py
           python -m examples.word_count
+          python build_kit.py
+          cd dist
+          python -m zipfile -e telosfold-kit.zip .
+          cd telosfold-kit
+          python telosfold.py check examples/review.json -- node examples/editor.cjs
       - name: Test the model and verify the sample record
         run: |
           node --test tests/engine.test.cjs

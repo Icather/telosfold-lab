@@ -2,7 +2,7 @@
 
 **If one agent changed its mind, would the others notice?**
 
-[Try the experiment](https://icather.github.io/telosfold-lab/) · [简体中文](README.zh-CN.md) · [Swarm Protocol](docs/protocol/swarm.md) · [Results and limits](EXPERIMENTS.md)
+[Try the experiment](https://icather.github.io/telosfold-lab/) · [简体中文](README.zh-CN.md) · [Swarm Protocol](docs/protocol/swarm.md) · [Results and limits](EXPERIMENTS.md) · [Reproduce](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
 
 [![Two flocks start together. Turn one orange bird. Its neighbors turn gold in the live flock while the recorded neighbors stay on course.](docs/media/preview.gif)](https://icather.github.io/telosfold-lab/?v=1&s=31&t=45&b=23&a=110&run=1)
 
@@ -12,7 +12,7 @@ Telosfold gives coding agents a reusable definition of a capability. The first p
 
 ## Run a check in 30 seconds
 
-Python 3.10+ with the standard library. No model, API key or package install.
+Use Python 3.10+ with the standard library. [Download the starter kit](https://github.com/Icather/telosfold-lab/releases/latest/download/telosfold-kit.zip) and run `python telosfold.py` inside it, or clone the repository.
 
 ```sh
 git clone https://github.com/Icather/telosfold-lab.git
@@ -30,6 +30,21 @@ Both workflows publish an approved draft. Now the reviewer asks for a revision. 
 Try `python -m examples.word_count` for a harder case. Two processes read line 1 twice. The final word counts are **exactly right**. Checking which lines were dispatched catches the missing work.
 
 ## Try it on your own workflow
+
+### Any language with JSON input and output
+
+Run the included JavaScript example with Node.js 22+. The second command deliberately fails with exit code 1. Its log records a new review, but the same draft is still queued.
+
+```sh
+python telosfold.py check examples/review.json -- node examples/editor.cjs
+python telosfold.py check examples/review.json -- node examples/editor.cjs --replay
+```
+
+Adapt [review.json](examples/review.json) and replace everything after `--` with your trusted test command. Each fresh process receives one UTF-8 JSON object on standard input. Write one JSON value to standard output and send diagnostics to standard error. The `observe` array selects a path through object keys or array indices. Use `[]` for the entire output.
+
+Add `--json` before the separator to get a machine-readable report. Each call has a 30-second timeout by default, adjustable with `--timeout 60`. Exit codes are `0` for the predicted effect, `1` for a failed check and `2` for invalid input or execution errors. Run in a test environment. The tool invokes your command four times with your permissions.
+
+### Python function
 
 Copy [telosfold.py](telosfold.py) into your tests. Choose an outcome you can observe independently of what the agent says. Predict both answers before running the check.
 
