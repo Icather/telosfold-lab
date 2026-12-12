@@ -8,6 +8,8 @@
 
 给 AI 写出的鸟群做验收时，我们发现一段回放也能通过。于是我们只改变一个邻居的朝向，观察另一只鸟。实时鸟群的响应变了，回放仍然一样。[复现动图这一轮](https://icather.github.io/telosfold-lab/zh/?v=1&s=31&t=45&b=23&a=110&run=1)，或[自己挑一只鸟](https://icather.github.io/telosfold-lab/zh/)。
 
+**换到智能体工作流里试试。** [两份审核日志都写着退回，哪套流程仍然把稿子放进发布队列？](https://icather.github.io/telosfold-lab/zh/review/) 我们固定模型回复，用同一个案例检查了 JavaScript、LangGraph 和 OpenAI Agents SDK 三种实现。[复验全部 48 次运行](WORKFLOWS.zh-CN.md)。
+
 同契让你把同一份能力定义交给不同项目里的 AI。第一份协议叫**集群**。它要求项目说明共同结果、成员怎样协作，以及日常使用时能否再次做到。一群鸟可以根据邻居调整方向，一支车队可以跟随领航车。两者用同一套标准解释何时算成熟。
 
 ## 用 30 秒跑一次检查

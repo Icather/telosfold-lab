@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Did the AI reviewer matter? · Telosfold Lab</title>
+  <meta name="description" content="Two identical review logs, two different publishing decisions. Inspect the recorded queues in JavaScript, LangGraph and the OpenAI Agents SDK.">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/review/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/review/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/review/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/review/">
+  <meta property="og:title" content="Did the AI reviewer matter?">
+  <meta property="og:description" content="Two identical review logs, two different publishing decisions. Inspect the recorded queues in JavaScript, LangGraph and the OpenAI Agents SDK.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/review/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/review.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two copies of the same newspaper draft marked Revise.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../media/mark.png">
+  <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../review.css">
+  <script src="../review.js" defer></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="../"><img alt="" width="40" height="40" src="../media/mark.png">Telosfold<span>Lab</span></a>
+    <nav aria-label="Navigation">
+      <a href="../">Flock experiment</a>
+      <a href="#method">Run it yourself</a>
+      <a id="language" href="../zh/review/" lang="zh-Hans">中文</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="review" aria-labelledby="headline">
+      <h1 id="headline">Did the AI reviewer <em>matter?</em></h1>
+      <p class="deck">One draft. Two workflows. Change only the reviewer’s decision.</p>
+      <div class="platforms" role="group" aria-label="Workflow implementation">
+        <button type="button" data-stack="agents" aria-pressed="true" disabled>OpenAI Agents SDK</button>
+        <button type="button" data-stack="graph" aria-pressed="false" disabled>LangGraph</button>
+        <button type="button" data-stack="js" aria-pressed="false" disabled>JavaScript</button>
+      </div>
+      <div class="desks">
+        <div class="desk">
+          <div class="desk-no">Workflow 1 <span class="kind-of-review"></span></div>
+          <div class="newspaper" aria-hidden="true"><strong>Daylight</strong><img src="../media/daylight.svg" alt=""></div>
+          <span class="stamp"></span>
+          <div class="tray"></div>
+        </div>
+        <div class="desk">
+          <div class="desk-no">Workflow 2 <span class="kind-of-review"></span></div>
+          <div class="newspaper" aria-hidden="true"><strong>Daylight</strong><img src="../media/daylight.svg" alt=""></div>
+          <span class="stamp"></span>
+          <div class="tray"></div>
+        </div>
+      </div>
+      <button type="button" id="inspect" class="primary" disabled><span class="turn-icon" aria-hidden="true">↳</span><span id="show">Open both queues</span></button>
+      <p class="hint" id="summary" role="status">Loading the run data…</p>
+      <noscript>Enable JavaScript to inspect the queues. All results are also in the data file below.</noscript>
+      <p id="receipt">Recorded results from 48 local runs. No drafts were actually published.</p>
+    </section>
+    <div class="paper">
+      <section class="article" id="method">
+        <div class="caption">The test</div>
+        <div>
+          <h2>Look past the log.</h2>
+          <p>We changed just the review from “approved” to “revise”. Every workflow recorded the new opinion. A test that checked the log alone passed all three deliberately faulty implementations. Checking the test queue caught all three.</p>
+          <p>For each implementation and each decision rule, we ran the original, changed, changed and original inputs. We repeated this sequence for two observations, the log entry and the queued draft IDs.</p>
+          <details>
+            <summary>Compare four runs · <span id="which"></span></summary>
+            <table class="repeats">
+              <thead><tr><th>Run</th><th>Both logs</th><th>Queue 1</th><th>Queue 2</th></tr></thead>
+              <tbody id="runs"></tbody>
+            </table>
+          </details>
+          <div class="actions"><a id="measurements" class="outlined" href="../data/reviews.json" download="telosfold-reviews.json">All observations ↓</a><a id="source" href="https://github.com/Icather/telosfold-lab/blob/main/examples/agents_review.py">Read this workflow ↗</a></div>
+        </div>
+      </section>
+      <section class="article" id="rerun">
+        <div class="caption">Reproduce</div>
+        <div>
+          <h2>One case, three implementations.</h2>
+          <p>In a checkout of the repository, install the optional Python examples with the linked instructions. Select a workflow above and run its command. Add <code>--replay</code> to see the failure.</p>
+          <code class="command" id="cmd">python evidence/frameworks.py --check</code>
+          <p>LangGraph uses a conditional edge. The OpenAI Agents SDK runs an agent handoff and waits for a tool approval. Model responses are scripted. The stale approval is a fault we inserted into the example code. This experiment tests application behavior and makes no comparison of model or framework quality.</p>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/blob/main/WORKFLOWS.md">Run all 48 cases ↗</a>
+          <a class="story" href="../#use">Try this in your project ↗</a>
+          <a class="story" href="../">Turn one bird in a flock ↗</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · 同契</span><a href="https://github.com/Icather/telosfold-lab/blob/main/LICENSE">MIT</a><a href="https://github.com/Icather/telosfold-lab">Source ↗</a></footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>退回的稿子，会进发布队列吗？ · Telosfold Lab</title>
+  <meta name="description" content="两份日志都写着退回，实际执行却不同。查看 JavaScript、LangGraph 和 OpenAI Agents SDK 三套示例的实测发布队列。">
+  <meta name="theme-color" content="#f6f5ee">
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/zh/review/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/review/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/review/">
+  <link rel="alternate" hreflang="x-default" href="https://icather.github.io/telosfold-lab/review/">
+  <meta property="og:title" content="退回的稿子，会进发布队列吗？">
+  <meta property="og:description" content="两份日志都写着退回，实际执行却不同。查看 JavaScript、LangGraph 和 OpenAI Agents SDK 三套示例的实测发布队列。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://icather.github.io/telosfold-lab/zh/review/">
+  <meta property="og:image" content="https://icather.github.io/telosfold-lab/media/review-zh.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="两张相同的报纸样稿上都盖着退回修改的印章。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../media/mark.png">
+  <link rel="preload" href="../../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../review.css">
+  <script src="../../review.js" defer></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="../"><img alt="" width="40" height="40" src="../../media/mark.png">Telosfold<span>同契</span></a>
+    <nav aria-label="导航">
+      <a href="../">鸟群实验</a>
+      <a href="#method">本地复验</a>
+      <a id="language" href="../../review/" lang="en">English</a>
+      <a class="repo" href="https://github.com/Icather/telosfold-lab">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="review" aria-labelledby="headline">
+      <h1 id="headline">退回的稿子，<em>会进发布队列吗？</em></h1>
+      <p class="deck">同一篇样稿，走两套流程。只改审核意见，看看谁照办。</p>
+      <div class="platforms" role="group" aria-label="选择实现环境">
+        <button type="button" data-stack="agents" aria-pressed="true" disabled>OpenAI Agents SDK</button>
+        <button type="button" data-stack="graph" aria-pressed="false" disabled>LangGraph</button>
+        <button type="button" data-stack="js" aria-pressed="false" disabled>JavaScript</button>
+      </div>
+      <div class="desks">
+        <div class="desk">
+          <div class="desk-no">流程 1 <span class="kind-of-review"></span></div>
+          <div class="newspaper" aria-hidden="true"><strong>Daylight</strong><img src="../../media/daylight.svg" alt=""></div>
+          <span class="stamp"></span>
+          <div class="tray"></div>
+        </div>
+        <div class="desk">
+          <div class="desk-no">流程 2 <span class="kind-of-review"></span></div>
+          <div class="newspaper" aria-hidden="true"><strong>Daylight</strong><img src="../../media/daylight.svg" alt=""></div>
+          <span class="stamp"></span>
+          <div class="tray"></div>
+        </div>
+      </div>
+      <button type="button" id="inspect" class="primary" disabled><span class="turn-icon" aria-hidden="true">↳</span><span id="show">打开两个发布队列</span></button>
+      <p class="hint" id="summary" role="status">正在载入实测记录…</p>
+      <noscript>请启用 JavaScript 查看交互结果，也可直接下载下方的实测记录。</noscript>
+      <p id="receipt">这里展示 48 次本机运行的实测记录，两个队列均为测试用途。</p>
+    </section>
+    <div class="paper">
+      <section class="article" id="method">
+        <div class="caption">实验方法</div>
+        <div>
+          <h2>日志里写了什么，队列里又有什么？</h2>
+          <p>只把审核意见从“通过”改为“退回修改”，每套流程的日志都跟着变。只看日志，我们故意写错的三套流程全都能过关。检查发布队列，三套错误流程都能被识别。</p>
+          <p>每种实现都有按本次审核和沿用旧批准两个版本。每个版本依次运行原始、替换、替换、原始四种输入，分别检查日志里的审核意见和队列中的稿件编号。</p>
+          <details>
+            <summary>逐次查看记录 · <span id="which"></span></summary>
+            <table class="repeats">
+              <thead><tr><th>次序</th><th>两份日志</th><th>队列 1</th><th>队列 2</th></tr></thead>
+              <tbody id="runs"></tbody>
+            </table>
+          </details>
+          <div class="actions"><a id="measurements" class="outlined" href="../../data/reviews.json" download="telosfold-reviews.json">下载全部观测值 ↓</a><a id="source" href="https://github.com/Icather/telosfold-lab/blob/main/examples/agents_review.py">查看当前示例源码 ↗</a></div>
+        </div>
+      </section>
+      <section class="article" id="rerun">
+        <div class="caption">复验</div>
+        <div>
+          <h2>一个案例，三种实现。</h2>
+          <p>在源码仓库中，按下方说明安装可选的框架依赖。用上面的选项切换实现，再执行对应命令。末尾加上 <code>--replay</code> 就能复现失败。</p>
+          <code class="command" id="cmd">python evidence/frameworks.py --check</code>
+          <p>LangGraph 使用条件分支。OpenAI Agents SDK 执行智能体交接，并在工具调用前等待审批。模型答复由脚本固定。沿用旧批准是我们在示例中人为加入的错误。这次检查只针对应用行为，不评价模型和框架的优劣。</p>
+          <a class="story" href="https://github.com/Icather/telosfold-lab/blob/main/WORKFLOWS.zh-CN.md">复跑全部 48 次 ↗</a>
+          <a class="story" href="../#use">接入自己的项目 ↗</a>
+          <a class="story" href="../">试试给一只鸟转向 ↗</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Telosfold Lab · 同契</span><a href="https://github.com/Icather/telosfold-lab/blob/main/LICENSE">MIT</a><a href="https://github.com/Icather/telosfold-lab">源码 ↗</a></footer>
+</body>
+</html>

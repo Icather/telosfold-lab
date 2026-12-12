@@ -1,0 +1,57 @@
+.review {width:min(960px,92%);margin:auto;text-align:center;padding:clamp(28px,5vh,58px) 0 54px}
+.review h1 {font-size:clamp(52px,6.6vw,92px)}
+:lang(zh) .review h1 {font-size:clamp(40px,5.2vw,68px)}
+.review .deck {max-width:39em;margin-bottom:22px}
+.platforms {display:inline-flex;justify-content:center;padding:4px;background:#e7e9de;border:1px solid #dde1d5;border-radius:28px}
+.platforms button {font-size:14px;font-weight:570;padding:9px 20px;border-radius:25px;min-height:40px}
+.platforms [aria-pressed=true] {color:#fcfcf4;background:var(--deep)}
+.platforms button:disabled {opacity:.68}
+.desks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px auto}
+.desk {background:radial-gradient(ellipse at 37% 8%,#2f7060,#133e37 70%);border-radius:17px;position:relative;height:304px;isolation:isolate;overflow:hidden}
+.desk-no {display:flex;align-items:center;justify-content:space-between;color:#fffdf4;gap:4px;padding:16px 20px;font-size:14px;font-weight:600}
+.kind-of-review {font-weight:400;font-size:13px;color:#d8ebe1}
+.newspaper {width:64%;max-width:260px;position:absolute;top:58px;left:50%;transform:translateX(-50%) rotate(-4deg);padding:12px 18px 27px;box-shadow:0 8px 24px #07241952;border-radius:4px;background:#fffcf2;transition:transform .4s ease}
+.desk:nth-child(2) .newspaper {transform:translateX(-50%) rotate(4deg)}
+.newspaper strong {display:block;font:400 49px/.96 var(--serif);letter-spacing:-2px;padding:1px 0 8px;margin-bottom:7px;border-bottom:2px solid var(--ink)}
+.newspaper img {width:100%;display:block}
+.newspaper::after {content:'';display:block;background:repeating-linear-gradient(#c3c8bc 0 3px,transparent 3px 8px);height:46px;margin-top:8px}
+.stamp {text-transform:uppercase;font:700 18px/1.1 var(--mono);display:inline-flex;align-items:center;justify-content:center;position:absolute;top:174px;right:9%;background:#fff8e9f7;color:#aa3f1a;border:2px solid currentColor;box-shadow:0 0 0 3px #fff8e9e6;transform:rotate(-9deg);border-radius:4px;padding:7px 13px;letter-spacing:.04em;transition:transform .4s ease}
+.stamp[data-message=approved] {color:#195345}
+.tray {position:absolute;bottom:0;left:0;width:100%;min-height:63px;border-top:2px solid #598d7d;background:#092d28;display:flex;align-items:center;justify-content:center;color:#fffbf0;font-size:17px;font-weight:610;gap:8px}
+.tray[data-queue=held] {background:#d5e7d3;color:#164e3b;border-color:#b0cca8}
+.tray[data-queue=queued] {background:#ffe0c5;color:#862a09;border-color:#f2c49b}
+.tray[data-queue=approved] {background:#d5e7d3;color:#164e3b;border-color:#b0cca8}
+.review :is(.tray,.stamp):empty {visibility:hidden}
+.desk.revealed .newspaper {transform:translate(-50%,-6px) rotate(0)}
+.desk.revealed .stamp {transform:rotate(-4deg) scale(1.06)}
+.review .primary {justify-content:center;margin:0 auto}
+.review .primary:disabled {opacity:.6;cursor:wait}
+.review .hint {font-size:16px;max-width:660px}
+.review #receipt {font-size:13px;line-height:1.5;color:var(--muted);margin-top:16px}
+.repeats {border-collapse:collapse;font-size:15px;width:100%;margin:16px auto 0}
+.repeats :is(th,td) {padding:10px 6px;text-align:left;border-bottom:1px solid #c7d0c3}
+.repeats tbody th {font-weight:500}
+.command {display:block;white-space:pre-wrap;padding:16px 19px;margin-top:18px;background:var(--deep);color:var(--paper);border-radius:12px;font-size:14px}
+@media(max-width:680px) {
+  .review {padding:24px 0 32px}
+  .review h1 {font-size:clamp(38px,10vw,56px)}
+  :lang(zh) .review h1 {font-size:clamp(26px,6vw,38px)}
+  .review .deck {font-size:15px;margin-bottom:14px}
+  .platforms {padding:3px}
+  .platforms button {font-size:clamp(10.5px,3.05vw,14px);min-height:38px;padding:7px 9px}
+  .desks {gap:9px;margin:16px auto}
+  .desk {height:234px;border-radius:12px}
+  .desk-no {padding:12px 6px;flex-direction:column;line-height:1.15;font-size:13px}
+  .kind-of-review {font-size:11px}
+  .newspaper {width:72%;padding:9px 9px 23px;top:56px}
+  .newspaper strong {font-size:clamp(27px,7.2vw,42px);letter-spacing:-1px}
+  .stamp {font-size:14px;padding:6px 8px;top:126px;right:10%}
+  .tray {min-height:50px;font-size:14px}
+  .review .hint {font-size:14px}
+  .review #receipt {margin-top:12px;font-size:12px}
+  .repeats {font-size:13px}
+  .repeats :is(th,td) {padding:8px 3px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .newspaper,.stamp {transition:none}
+}

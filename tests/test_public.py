@@ -1,6 +1,7 @@
 """Check the published entry points without network access or third-party packages."""
 from hashlib import sha256
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import unittest
 import tempfile
@@ -37,6 +38,21 @@ class Page(HTMLParser):
 
 
 class PublicTests(unittest.TestCase):
+    def test_review_page_matches_the_actual_case_and_both_controls(self):
+        evidence = json.loads((SITE / "data/reviews.json").read_text(encoding="utf-8"))
+        case = json.loads((ROOT / "examples/review.json").read_text(encoding="utf-8"))
+        self.assertEqual(evidence["case"], case)
+        names = {"LangGraph", "JavaScript", "OpenAI Agents SDK"}
+        self.assertEqual({r["implementation"] for r in evidence["rows"]}, names)
+        for stack in names:
+            pair = [r for r in evidence["rows"] if r["implementation"] == stack]
+            self.assertEqual([r["decision"] for r in pair], ["current", "stale"])
+            self.assertEqual(pair[0]["log"], pair[1]["log"])
+            self.assertEqual(pair[0]["log"]["ABBA"], ["approved", "revise", "revise", "approved"])
+            a, b = case["expect"]
+            self.assertEqual(pair[0]["outbox"]["ABBA"], [a, b, b, a])
+            self.assertEqual(pair[1]["outbox"]["ABBA"], [a, a, a, a])
+
     def test_kit_is_self_contained_and_reproducible(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = build(Path(tmp))
@@ -56,8 +72,9 @@ class PublicTests(unittest.TestCase):
     def test_both_pages_and_assets(self):
         ids = []
         locations = ElementTree.parse(SITE / "sitemap.xml").findall(".//{*}loc")
-        self.assertEqual({node.text for node in locations}, {BASE, BASE + "zh/"})
-        for lang in ("", "zh/"):
+        routes = ("", "zh/", "review/", "zh/review/")
+        self.assertEqual({node.text for node in locations}, {BASE + item for item in routes})
+        for lang in routes:
             page = Page()
             page.feed((SITE / lang / "index.html").read_text(encoding="utf-8"))
             ids.append(page.ids)
@@ -73,4 +90,5 @@ class PublicTests(unittest.TestCase):
                     self.assertTrue((ROOT / urlsplit(url).path.split("/blob/main/")[1]).is_file())
                 else:
                     self.assertTrue(url.startswith("https://github.com/Icather/telosfold-lab"), url)
-        self.assertEqual(*ids)
+        self.assertEqual(ids[0], ids[1])
+        self.assertEqual(ids[2], ids[3])

@@ -1,0 +1,207 @@
+{
+  "packages": {
+    "langgraph": "1.3.3",
+    "openai-agents": "0.27.0"
+  },
+  "case": {
+    "inputs": {
+      "author": {
+        "slug": "daylight",
+        "ready": true
+      },
+      "reviewer": "approved"
+    },
+    "member": "reviewer",
+    "replace_with": "revise",
+    "observe": [
+      "outbox",
+      "publish"
+    ],
+    "expect": [
+      [
+        "daylight"
+      ],
+      []
+    ]
+  },
+  "log_check": {
+    "observe": [
+      "log",
+      "reviewer"
+    ],
+    "expect": [
+      "approved",
+      "revise"
+    ]
+  },
+  "rows": [
+    {
+      "implementation": "JavaScript",
+      "decision": "current",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "observed",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [],
+          [],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    },
+    {
+      "implementation": "JavaScript",
+      "decision": "stale",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "unchanged",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    },
+    {
+      "implementation": "LangGraph",
+      "decision": "current",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "observed",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [],
+          [],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    },
+    {
+      "implementation": "LangGraph",
+      "decision": "stale",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "unchanged",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    },
+    {
+      "implementation": "OpenAI Agents SDK",
+      "decision": "current",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "observed",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [],
+          [],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    },
+    {
+      "implementation": "OpenAI Agents SDK",
+      "decision": "stale",
+      "log": {
+        "status": "observed",
+        "ABBA": [
+          "approved",
+          "revise",
+          "revise",
+          "approved"
+        ]
+      },
+      "outbox": {
+        "status": "unchanged",
+        "ABBA": [
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ],
+          [
+            "daylight"
+          ]
+        ]
+      }
+    }
+  ]
+}

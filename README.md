@@ -8,6 +8,8 @@
 
 A test we wrote for an AI-built flock passed a recording. We changed **one neighbor's heading** and measured another bird. Only the live flock responded. [Replay the run above](https://icather.github.io/telosfold-lab/?v=1&s=31&t=45&b=23&a=110&run=1) or [pick your own bird](https://icather.github.io/telosfold-lab/).
 
+**Try the same idea on an AI workflow.** [Both logs say “revise”. Which workflow still queued the draft?](https://icather.github.io/telosfold-lab/review/) We ran the same case in JavaScript, LangGraph and the OpenAI Agents SDK with fixed model replies. [Reproduce all 48 runs](WORKFLOWS.md).
+
 Telosfold gives coding agents a reusable definition of a capability. The first protocol, **Swarm**, asks for a shared outcome, evidence of how members contribute and a way to repeat the result in normal use. A flock can use local neighbors. A formation can follow a leader. Both answer the same three questions.
 
 ## Run a check in 30 seconds
