@@ -2,7 +2,7 @@
 
 **如果一个智能体改变了主意，其他成员会发现吗？**
 
-[亲手做实验](https://icather.github.io/telosfold-lab/zh/) · [English](README.md) · [集群协议](docs/protocol/swarm.zh-CN.md) · [实验与局限](EXPERIMENTS.zh-CN.md) · [自动复验](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
+[亲手做实验](https://icather.github.io/telosfold-lab/zh/) · [26 秒短片](https://icather.github.io/telosfold-lab/zh/film/) · [English](README.md) · [集群协议](docs/protocol/swarm.zh-CN.md) · [实验与局限](EXPERIMENTS.zh-CN.md) · [自动复验](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
 
 [![两群鸟同时起飞。让橙色小鸟转弯，实时组中偏离原路径的同伴变为金色，回放组的同伴仍沿原轨迹飞行。](docs/media/preview.gif)](https://icather.github.io/telosfold-lab/zh/?v=1&s=31&t=45&b=23&a=110&run=1)
 

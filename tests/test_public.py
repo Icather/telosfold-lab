@@ -30,7 +30,7 @@ class Page(HTMLParser):
             if options["id"] in self.ids:
                 raise AssertionError(f"Duplicate ID {options['id']}")
             self.ids.add(options["id"])
-        for attribute in ("href", "src", "data-script"):
+        for attribute in ("href", "src", "data-script", "poster"):
             if attribute in options:
                 self.links.append(options[attribute])
         if tag == "meta" and "property" in options:
@@ -72,14 +72,14 @@ class PublicTests(unittest.TestCase):
     def test_both_pages_and_assets(self):
         ids = []
         locations = ElementTree.parse(SITE / "sitemap.xml").findall(".//{*}loc")
-        routes = ("", "zh/", "review/", "zh/review/")
+        routes = ("", "zh/", "review/", "zh/review/", "film/", "zh/film/")
         self.assertEqual({node.text for node in locations}, {BASE + item for item in routes})
         for lang in routes:
             page = Page()
             page.feed((SITE / lang / "index.html").read_text(encoding="utf-8"))
             ids.append(page.ids)
             self.assertEqual(page.metadata["og:url"], BASE + lang)
-            for link in page.links + [page.metadata["og:image"]]:
+            for link in page.links + [page.metadata["og:image"]] + ([page.metadata["og:video"]] if "og:video" in page.metadata else []):
                 if link.startswith("#"):
                     self.assertIn(link[1:], page.ids)
                 url = urljoin(BASE + lang, link)
@@ -92,3 +92,4 @@ class PublicTests(unittest.TestCase):
                     self.assertTrue(url.startswith("https://github.com/Icather/telosfold-lab"), url)
         self.assertEqual(ids[0], ids[1])
         self.assertEqual(ids[2], ids[3])
+        self.assertEqual(ids[4], ids[5])

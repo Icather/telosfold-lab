@@ -2,7 +2,7 @@
 
 **If one agent changed its mind, would the others notice?**
 
-[Try the experiment](https://icather.github.io/telosfold-lab/) · [简体中文](README.zh-CN.md) · [Swarm Protocol](docs/protocol/swarm.md) · [Results and limits](EXPERIMENTS.md) · [Reproduce](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
+[Try the experiment](https://icather.github.io/telosfold-lab/) · [26-second film](https://icather.github.io/telosfold-lab/film/) · [简体中文](README.zh-CN.md) · [Swarm Protocol](docs/protocol/swarm.md) · [Results and limits](EXPERIMENTS.md) · [Reproduce](https://github.com/Icather/telosfold-lab/actions/workflows/check.yml)
 
 [![Two flocks start together. Turn one orange bird. Its neighbors turn gold in the live flock while the recorded neighbors stay on course.](docs/media/preview.gif)](https://icather.github.io/telosfold-lab/?v=1&s=31&t=45&b=23&a=110&run=1)
 
