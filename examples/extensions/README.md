@@ -1,5 +1,7 @@
 # An add-on made from one Markdown file · 去重
 
+Another experiment · 另一份研究草稿　[Memory · 记忆](memory.md)
+
 [中文说明](#给清单工具装上去重) · [Protocol](去重.md) · [Desktop and CLI download](https://github.com/Icather/telosfold-lab/releases/download/dedup-v0.1.0/telosfold-finder.pyz) · [Run the checks](../../tests/test_extension.py)
 
 The request was “给这个清单工具装上去重。” In English, “Give this inventory tool deduplication.” We added a Markdown file to a fresh copy of the [starter](../../starter/catalog.py) connected to Telosfold. Deduplication is **outside the seven built-ins**.

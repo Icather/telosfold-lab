@@ -33,6 +33,8 @@ Have your own protocol? Put a trusted Markdown file in `.telosfold/custom/` afte
 
 **Try a finished tool.** [Duplicate finder](examples/extensions/README.md) came from an external Markdown definition and one sentence. Use it locally without a model, or bring the same definition to a different project.
 
+**Explore a draft.** [Memory](examples/extensions/memory.md) asks whose past experience belongs in a later request. Reproduce a wrong-class lesson and check when an inventory can safely reuse earlier work. Both examples predate the draft.
+
 ## Seven protocols
 
 [Compare two implementations of the same preview protocol](TRIALS.md) and inspect the seven development trials.
