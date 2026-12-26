@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from .agent import child_environment, codex
+from .agent import child_environment, codex, diagnostic
 from .project import is_test, materialize
 
 
@@ -53,13 +53,19 @@ def run_test(tree: Path, argv: list[str], timeout: int = 120):
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"Test timeout: {label}") from exc
-    output = proc.stdout.decode("utf-8", errors="replace").replace(str(tree), "<project>")
+    output = diagnostic(proc.stdout.decode("utf-8", errors="replace"), tree)
     setup_failure = ("windows sandbox failed", "CreateProcessAsUserW failed", "failed to setup",
                      "sandbox setup failed", "unexpected argument '--permission-profile'")
     if proc.returncode and any(w.lower() in output.lower() for w in setup_failure):
         raise RuntimeError("Test sandbox unavailable. Check Codex and executable access. "
                            "For a Python executable outside the profile set TELOSFOLD_PYTHON. " + output[-500:])
-    return observed(argv, proc.returncode, output)
+    result = observed(argv, proc.returncode, output)
+    # Diagnostics are truncated for feedback, structured evidence must be read whole.
+    if argv[-1] in ("telosfold_observer.py", "telosfold_observer.cjs", "telosfold_files.py"):
+        if len(proc.stdout) > 65536:
+            raise ValueError("Independent observation exceeded 64 KiB.")
+        result["observation"] = proc.stdout.decode("utf-8", errors="strict")
+    return result
 
 
 def observed(argv, returncode, output):

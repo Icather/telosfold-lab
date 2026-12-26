@@ -4,10 +4,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
 from .catalog import contract, digest, MODULES
+from .project import SECRET
 
 
 FIELDS = ("acceptance", "outcome", "approach", "verification", "limitations")
@@ -29,7 +31,8 @@ OUTPUT = {
 }
 
 
-def brief(idea: str, module, texts: dict[str, str], feedback: str = "", *, custom=None) -> str:
+def definitions(module, custom=None):
+    """Supply the same protocols to the implementer and to the independent examiner."""
     names = (module,) if isinstance(module, str) else module
     meta = contract("telosfold").decode("utf-8")
     originals = "\n".join(
@@ -38,6 +41,28 @@ def brief(idea: str, module, texts: dict[str, str], feedback: str = "", *, custo
     )
     for name, content in (custom or {}).items():
         originals += f'\n<project-protocol file="{name}">\n{content}</project-protocol>'
+    return meta, originals
+
+
+def diagnostic(text: str, project=None) -> str:
+    """Reduce local identifiers in diagnostics, including TAP and JSON escaped paths."""
+    if SECRET.search(text.encode("utf-8", "replace")):
+        return "(diagnostic withheld because it may contain a secret)"
+    prefixes = []
+    if project:
+        prefixes.append((str(project), "<project>"))
+    prefixes.append((str(Path.home()), "<home>"))
+    for prefix, token in prefixes:
+        if len(prefix.strip("/\\")) <= 2:
+            continue
+        parts = re.split(r"[\\/]+", prefix)
+        pattern = r"[\\/]+".join(map(re.escape, parts))
+        text = re.sub(pattern + r"(?=[\\/]|$|[\s'\"():])", token, text, flags=re.I)
+    return text
+
+
+def brief(idea: str, module, texts: dict[str, str], feedback: str = "", *, custom=None) -> str:
+    meta, originals = definitions(module, custom)
     text = f"""You implement a requested capability in an existing project. You have no tools.
 Use ONLY this supplied project snapshot. Do not attempt to call a tool or read local files.
 The user supplied a single idea. Infer a minimal, useful interpretation from the project.
@@ -75,7 +100,7 @@ return tests that prove it. Only return 'blocked' if you cannot implement a usef
 """
     if feedback:
         text += "\nThe last proposal failed. Return a complete corrected set of edits against the ORIGINAL snapshot."
-        text += "\n<feedback>" + feedback[-6000:] + "</feedback>\n"
+        text += "\n<feedback>" + diagnostic(feedback)[-6000:] + "</feedback>\n"
     return text
 
 
@@ -98,11 +123,11 @@ def codex():
     return program
 
 
-def invoke(directory: Path, prompt: str, model: str | None, timeout: int) -> dict:
+def structured(directory: Path, prompt: str, model: str | None, timeout: int, schema_body: dict) -> dict:
     blank = directory / "empty"
     blank.mkdir(parents=True, exist_ok=False)
     schema = directory / "schema.json"
-    schema.write_text(json.dumps(OUTPUT), encoding="utf-8")
+    schema.write_text(json.dumps(schema_body), encoding="utf-8")
     answer, log, errors = (directory / p for p in ("answer.json", "events.jsonl", "cli.log"))
     command = [codex(), "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
                "--sandbox", "read-only", "-C", str(blank), "--json",
@@ -136,7 +161,11 @@ def invoke(directory: Path, prompt: str, model: str | None, timeout: int) -> dic
     if process.returncode or not answer.is_file() or not answer.stat().st_size:
         note = errors.read_text(encoding="utf-8", errors="replace")[-900:]
         raise RuntimeError(error or note or f"Codex exit {process.returncode}")
-    reply = json.loads(answer.read_text(encoding="utf-8-sig"))
+    return json.loads(answer.read_text(encoding="utf-8-sig"))
+
+
+def invoke(directory: Path, prompt: str, model: str | None, timeout: int) -> dict:
+    reply = structured(directory, prompt, model, timeout, OUTPUT)
     if not isinstance(reply, dict) or reply.get("status") not in OUTPUT["properties"]["status"]["enum"]:
         raise ValueError("Invalid agent status")
     if (any(not isinstance(reply.get(field), str) for field in FIELDS)

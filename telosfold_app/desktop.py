@@ -11,7 +11,10 @@ from . import __version__
 from .catalog import choose, MODULES
 from .loader import attach, detach, ENTRIES
 from .project import read
-from .runner import apply_run, directory, history, inputs, install, lookup, resolve_protocols, undo_run
+from .independent import describe
+from .file_effects import summary as file_summary
+from .runner import (apply_run, can_answer, directory, history, inputs, install, lookup, recheck,
+                     resolve_protocols, undo_run)
 
 CREAM, INK, PAPER, MUTED, ORANGE = "#f6f5ed", "#113d36", "#fffefa", "#4d635c", "#e46938"
 
@@ -27,6 +30,8 @@ def notes(record, zh=True):
 
     state = record["status"]
     labels = {
+        "confirmed": tr("本次观察符合预期，未改动项目", "Observations match, no edits"),
+        "mismatch": tr("实测与预期不同，未改动项目", "Observations differ, no edits"),
         "review": tr("验收通过，等待写回", "Checked, ready to apply"),
         "applied": tr("已写回项目", "Applied to project"),
         "undone": tr("已撤回改动", "Reverted changes"),
@@ -36,6 +41,12 @@ def notes(record, zh=True):
         "preparing": tr("尚无完成记录", "No final result yet"),
     }
     result = [labels.get(state, state), record["idea"], ""]
+    after = record["attempts"][-1].get("independent") if record["attempts"] else None
+    if record.get("audit_only"):
+        after = record.get("independent", {}).get("before")
+    result.extend(describe(record.get("independent"), after, zh))
+    if can_answer(record):
+        result.append(tr("点“回答问题”即可接着做，无需重述原始想法。", "Use Answer to continue this request."))
     if record["attempts"]:
         last = record["attempts"][-1]
         info = last.get("reply", {})
@@ -60,7 +71,7 @@ def notes(record, zh=True):
 
 
 class Window:
-    def __init__(self, win, root: Path, model=None, *, lang=None):
+    def __init__(self, win, root: Path, model=None, *, lang=None, independent_check=False):
         import tkinter as tk
         from tkinter import filedialog, messagebox, ttk
         from tkinter.scrolledtext import ScrolledText
@@ -71,7 +82,8 @@ class Window:
         tr = self.tr
         self.queue = Queue()
         self.busy, self.record, self.idea = False, None, tk.StringVar()
-        self.auto = tk.BooleanVar(value=True)
+        self.auto = tk.BooleanVar(value=not independent_check)
+        self.independent = tk.BooleanVar(value=independent_check)
         self.entry = tk.StringVar(value=ENTRIES[0])
         self.location, self.status = tk.StringVar(), tk.StringVar()
         win.title(tr("同契 · Telosfold", "Telosfold"))
@@ -112,19 +124,27 @@ class Window:
         tk.Label(top, text=f"v{__version__}    ·    {model or 'Codex'}",
                  font=base, bg=CREAM, fg=MUTED).pack(side="right")
 
+        button(top, tr("离线体验", "Offline demo"), self.demo, side="right")
+
         bar = line(1)
         button(bar, tr("选择项目", "Choose project"), self.pick)
         tk.Entry(bar, textvariable=self.location, state="readonly", readonlybackground=CREAM, fg=INK,
                  bd=0, font=base).pack(side="left", fill="x", expand=True, padx=5)
         header = line(2, pady=(16, 6))
-        tk.Label(header, text=tr("想让项目多一项什么能力？", "What should this project be able to do?"),
+        tk.Label(header, text=tr("想让项目多一项什么能力？", "What would you like to add?"),
                  font=(font, 13, "bold"), fg=INK, bg=CREAM).pack(side="left")
         toggle = tk.Checkbutton(header, text=tr("通过后自动写回", "Apply on success"), font=base, bg=CREAM,
                                 activebackground=CREAM, fg=INK, variable=self.auto)
         toggle.pack(side="right")
         self.controls.append(toggle)
+        separate = tk.Checkbutton(header, text=tr("独立验收（多调一次 AI）", "Independent (+1 AI call)"),
+                                  font=base, bg=CREAM, activebackground=CREAM, fg=INK,
+                                  variable=self.independent)
+        separate.pack(side="right", padx=(0, 7))
+        self.controls.append(separate)
         ask = line(3)
         button(ask, tr("开始适配", "Build and test"), self.start, True, "right")
+        button(ask, tr("只验收", "Audit"), lambda: self.start(audit_only=True), side="right")
         self.box = tk.Entry(ask, textvariable=self.idea, bg=PAPER, fg=INK, insertbackground=INK, font=(font, 11),
                             bd=0, highlightthickness=1, highlightcolor=INK, highlightbackground="#becbc1")
         self.box.pack(side="left", fill="x", expand=True, ipady=8)
@@ -133,6 +153,7 @@ class Window:
         actions = line(4, pady=(11, 4))
         button(actions, tr("查看输入", "Inputs"), self.plan)
         button(actions, tr("最近一次", "Latest"), self.latest)
+        button(actions, tr("复验已写回", "Recheck"), self.replay)
         self.diff_button = button(actions, tr("看改动", "Diff"), self.diff)
         self.apply_button = button(actions, tr("写回", "Apply"), self.apply, True)
         button(actions, tr("撤回上次改动", "Undo last change"), self.undo, side="right")
@@ -147,6 +168,7 @@ class Window:
         self.picker.pack(side="left", padx=10)
         button(foot, tr("接入同契", "Connect"), self.connect)
         button(foot, tr("撤下同契", "Disconnect"), self.disconnect)
+        self.answer_button = button(foot, tr("回答问题", "Answer"), self.answer, True, "right")
         self.change(root)
         self.poll()
 
@@ -163,12 +185,16 @@ class Window:
             "独立适配\n选择一个小型 Python 或 Node 项目，输入一句话。例如“给这个工具加个预览”。"
             "可以先查看输入文件。开始后会把筛选的文本交给本机 Codex 所用的模型，"
             "在临时副本里运行代码与测试，并保留本地记录。取消勾选自动写回可以先看差异。"
+            "\n\n只验收\n用一次 AI 调用拟定检查，在副本中验证现有能力，不写回。独立验收会在实现前先做这一步。"
+            "点“复验已写回”可在当前项目副本上重跑最近写回的独立检查，不调用 AI。"
             "\n\n使用已有的编程 AI\n下方选择项目说明文件，点“接入同契”。新开一个项目会话直接说需求。"
             "接入过程只在本地写入协议和说明。撤下同契会保留已交付的功能。"
             "\n\n现有协议\n同契、集群、执行预览、断点续跑、撤销、离线可用、增量更新。也可以提新点子。",
             "Standalone\nChoose a small Python or Node project and enter an idea, such as “Add a dry run”. "
             "Inspect the inputs first if needed. Build sends eligible text to your Codex model, runs code "
             "and tests in disposable copies and saves local history. Uncheck Apply on success to review first."
+            "\n\nAudit\nCheck the existing project on a copy with one AI call. Independent mode does this before "
+            "implementation. Recheck replays the last applied independent observer without an AI call."
             "\n\nYour existing coding assistant\nSelect the project instructions file below and click Connect. "
             "Ask for the feature in a new project session. Connection is local. Disconnect keeps delivered features."
             "\n\nProtocols\nTelosfold, swarm, preview, resume, undo, offline and incremental. New ideas work too."))
@@ -194,6 +220,8 @@ class Window:
             button.configure(state="disabled" if busy else "normal")
         self.picker.configure(state="disabled" if busy else "readonly")
         if not busy:
+            if not self.record or not can_answer(self.record):
+                self.answer_button.configure(state="disabled")
             if not self.record or self.record["status"] != "review":
                 self.apply_button.configure(state="disabled")
             if not self.record or not self.record.get("changed"):
@@ -231,7 +259,12 @@ class Window:
                 self.lock(False)
         except Empty:
             pass
-        self.win.after(90, self.poll)
+        self.poll_id = self.win.after(90, self.poll)
+
+    def demo(self):
+        from . import demo
+        self.record = None
+        self.act(lambda: demo.display(demo.run(), self.zh))
 
     def plan(self):
         goal = self.idea.get().strip()
@@ -242,21 +275,50 @@ class Window:
             return f"{title}   {selected}\n\n" + "\n".join(inputs(self.project))
         self.act(show_inputs)
 
-    def start(self):
-        goal = self.idea.get().strip()
+    def answer(self):
+        from tkinter import simpledialog
+        if not self.record or not can_answer(self.record):
+            return
+        text = simpledialog.askstring(self.tr("只补这个决定", "One decision"),
+                                      self.record["independent"]["question"], parent=self.win)
+        if text and text.strip():
+            self.start(audit_only=self.record.get("audit_only", False),
+                       answer_to=self.record["id"], answer=text.strip())
+
+    def start(self, *, audit_only=False, answer_to=None, answer=None):
+        goal = answer or self.idea.get().strip()
         if self.busy:
             return
         if not goal:
             self.status.set(self.tr("先输入一个功能点子。", "Enter an idea first."))
             self.box.focus_set()
             return
-        if choose(goal) == ("telosfold",):
+        if not answer_to and choose(goal) == ("telosfold",):
+            if audit_only:
+                self.status.set(self.tr("请说明要验收的能力。", "Specify a capability to check."))
+                return
             self.connect()
             return
-        auto = self.auto.get()
+        auto, separate = self.auto.get(), self.independent.get()
         self.record = None
-        self.act(lambda: install(self.project, goal, model=self.model, preview=not auto,
+        self.act(lambda: install(self.project, goal, model=self.model, preview=not (auto or audit_only),
+                                 independent_check=separate, answer_to=answer_to, audit_only=audit_only,
                                  notify=lambda msg: self.queue.put(("progress", msg))))
+
+    def replay(self):
+        def run():
+            result = recheck(self.project)
+            label = self.tr("复验通过", "Recheck passed") if result["passed"] else self.tr("复验未通过", "Recheck failed")
+            rows = [label, result["idea"], result["subject"], result["id"]]
+            if result.get("file_effects"):
+                rows.append(file_summary(result["file_effects"], self.zh))
+            for key, ok in result["match"].items():
+                rows.append(("✓ " if ok else "× ") + key)
+                if not ok:
+                    rows += [self.tr("预期 ", "Expected ") + str(result["expected"][key]),
+                             self.tr("实测 ", "Observed ") + str(result["actual"][key])]
+            return "\n".join(rows)
+        self.act(run)
 
     def latest(self):
         def last():
@@ -295,15 +357,16 @@ class Window:
         if self.busy:
             self.status.set(self.tr("正在处理，请结束后再关闭。", "Please wait for the current operation to finish."))
         else:
+            self.win.after_cancel(self.poll_id)
             self.win.destroy()
 
 
-def launch(root, model=None):
+def launch(root, model=None, *, independent_check=False):
     import tkinter as tk
     try:
         win = tk.Tk()
     except tk.TclError as exc:
         raise RuntimeError(f"Cannot start the Tk desktop. Use the command line instead. {exc}") from exc
-    Window(win, root, model)
+    Window(win, root, model, independent_check=independent_check)
     win.mainloop()
     return 0

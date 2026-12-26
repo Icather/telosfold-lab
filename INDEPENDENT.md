@@ -1,0 +1,66 @@
+# Does the change actually work?
+
+[简体中文](INDEPENDENT.zh-CN.md) · [Project guide](GUIDE.md) · [Shared definition](docs/protocol/telosfold.zh-CN.md)
+
+> Add undo to my list formatter.
+
+Three implementations can format a list and restore it byte for byte. What happens when someone already has a file where the formatter plans to save its undo record?
+
+## Run a local example
+
+From this checkout, run the following with Python 3.10 or later. It only runs the bundled, hand-written examples in temporary folders. It needs no model, network, Node.js or project of your own.
+
+```sh
+python -m telosfold_app --demo
+```
+
+| Implementation | Ordinary undo | When another file already exists |
+| --- | --- | --- |
+| Write directly | Pass | Overwrites someone else's work |
+| Skip silently | Pass | Leaves the file alone and reports success without formatting |
+| Report the conflict | Pass | Leaves the file alone and returns failure |
+
+The desktop app has an **Offline demo** button. For a single-file build, run `python build_app.py` at the repository root and replace `-m telosfold_app` with `dist/telosfold.pyz` below. Older downloads may lack these options.
+
+## Try a change in a project
+
+Choose a small, trusted Python or Node.js project whose text you may share with the model. Use a signed-in Codex CLI with a working workspace sandbox. Node projects also need Node.js. Replace the path and run identifiers below.
+
+```sh
+python -m telosfold_app -C ./project --plan --independent "Add undo to the formatter."
+python -m telosfold_app -C ./project gui --independent
+python -m telosfold_app -C ./project --independent --preview "Add undo to the formatter."
+```
+
+The first command lists the selected files. Choose the GUI or the final command for the actual preview. Independent mode adds one model call before implementation. Each attempt also uses a model call.
+
+1. **Set the scope.** If two choices would give different people access to the same history, the examiner can ask who owns it. A short answer keeps the original protocol selection and preserves a preview. For a [Memory draft](examples/extensions/memory.md), place the optional file in `.telosfold/custom/` in a connected project and name it in your request.
+2. **Freeze the checks.** The examiner sees the original project, request and applicable definitions. It prepares observations for normal use, a counterexample and an existing behavior to preserve. The existing behavior must work on the original. The first implementation gets only the necessary interface agreement from the examiner. A retry can get failure evidence. Separate contexts may use the same model and share blind spots.
+3. **Try a collision.** With a suitable file-writing command and a small input, the host compares output paths in original and candidate runs. For each newly observed path it preloads an unrelated file in a fresh copy. Damaging the unrelated file blocks acceptance. So does an exit reporting success when an input normally changed by both versions remains unchanged. Refusal with a failing exit is acceptable.
+4. **Review the change.** The independent GUI starts in preview. The CLI requires `--preview` to stop before applying. Existing users can keep the original workflow by omitting `--independent`.
+
+```sh
+python -m telosfold_app -C ./project --answer-to QUESTION_ID --preview "The fleet."
+python -m telosfold_app -C ./project diff RUN_ID
+python -m telosfold_app -C ./project apply RUN_ID
+python -m telosfold_app -C ./project recheck RUN_ID
+python -m telosfold_app -C ./project undo RUN_ID
+```
+
+The last command reverses Telosfold's code change. Use your application's own interface for its newly implemented undo. File drift can prevent safe application or reversal.
+
+## Check an existing capability
+
+```sh
+python -m telosfold_app -C ./project --audit "Check whether the formatter can undo a change."
+python -m telosfold_app -C ./project --audit --answer-to QUESTION_ID "Just the latest edit."
+python -m telosfold_app -C ./project recheck RUN_ID --json
+```
+
+An audit uses one examiner call and no implementation. There is no before-and-after file comparison in an audit. Rechecking executes the saved observer without a model call. Give an audit ID explicitly. Without an ID, recheck selects the latest applied change with independent observations. Exit codes are 0 for a match, 1 for an unmet or pending check and 2 for a command or runtime error.
+
+## Limits
+
+Evidence covers the actual operations exercised. If there is no suitable file trial, there is no collision check. A run that finds no new paths gives weaker evidence than a successful challenge. More than six additional file paths stop approval. Existing outputs, random paths, concurrency, remote services, other flags and temporary files gone by exit need separate tests. A conservative check can reject an intentional replacement in a directory already owned by the application.
+
+Only use projects and saved records you trust. Selected source text, definitions, requests and failure feedback go to the model used by your local Codex CLI. File filtering and local-path redaction have limits. Generated tests and observers execute in temporary copies with workspace sandbox permissions. Missing dependencies or services can prevent verification. Local state includes proposals, tests and logs that may contain sensitive material. Keep it private.

@@ -1,5 +1,7 @@
 # Use Telosfold in a project
 
+**[Try independent checks](INDEPENDENT.md)** with `python -m telosfold_app --demo` in this checkout. Three implementations can undo a change. Only one preserves an unrelated file and reports the conflict correctly. No model required.
+
 [简体中文](GUIDE.zh-CN.md) · [Compose a brief](https://icather.github.io/telosfold-lab/start/) · [Replay the experiments](CASES.md)
 
 **Protocol 000, Telosfold**, asks a coding agent to inspect the project, implement through its existing interface, run checks and fix failures. Six other protocols describe capabilities. When none fits, the agent defines observable success, a counterexample and behavior to preserve for this project. Local choices stay out of the shared definitions.
