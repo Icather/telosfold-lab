@@ -36,7 +36,7 @@ The first command lists the selected files. Choose the GUI or the final command 
 
 1. **Set the scope.** If two choices would give different people access to the same history, the examiner can ask who owns it. A short answer keeps the original protocol selection and preserves a preview. For a [Memory draft](examples/extensions/memory.md), place the optional file in `.telosfold/custom/` in a connected project and name it in your request.
 2. **Freeze the checks.** The examiner sees the original project, request and applicable definitions. It prepares observations for normal use, a counterexample and an existing behavior to preserve. The existing behavior must work on the original. The first implementation gets only the necessary interface agreement from the examiner. A retry can get failure evidence. Separate contexts may use the same model and share blind spots.
-3. **Try a collision.** With a suitable file-writing command and a small input, the host compares output paths in original and candidate runs. For each newly observed path it preloads an unrelated file in a fresh copy. Damaging the unrelated file blocks acceptance. So does an exit reporting success when an input normally changed by both versions remains unchanged. Refusal with a failing exit is acceptable.
+3. **Try a collision.** The host checks whether the change overwrites or deletes input files the old command left intact. It then preloads an unrelated file at each new output path in a fresh copy. Damage blocks acceptance. So does reporting success after skipping the ordinary edit to an input.
 4. **Review the change.** The independent GUI starts in preview. The CLI requires `--preview` to stop before applying. Existing users can keep the original workflow by omitting `--independent`.
 
 ```sh
@@ -58,6 +58,12 @@ python -m telosfold_app -C ./project recheck RUN_ID --json
 ```
 
 An audit uses one examiner call and no implementation. There is no before-and-after file comparison in an audit. Rechecking executes the saved observer without a model call. Give an audit ID explicitly. Without an ID, recheck selects the latest applied change with independent observations. Exit codes are 0 for a match, 1 for an unmet or pending check and 2 for a command or runtime error.
+
+## When a collision should stop the whole job
+
+A request to skip one item and finish the rest needs a different check from a request to cancel the whole operation. An examiner can specify the working `original_args` separately from the proposed `args`. Supply `expected_exit` only for an explicit status requirement. Add `keep_all: true` with that status only when this input requires a complete cancellation. All inputs must then stay intact and no new file may appear. Partial completion still needs a check of the actual work.
+
+On three synthetic tasks used during development, the old file check caught none of eight defective variants. Checking existing inputs caught four. Recovering the invocation and completion conditions from the requests brought this to eight and left all four correct variants unblocked. On two new tasks from a separate author, all three conditions were inconclusive for all ten variants. The original commands only printed results and the check required an existing write. These counts describe one component. They do not measure end-to-end delivery or human effort.
 
 ## Limits
 

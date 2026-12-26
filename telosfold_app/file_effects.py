@@ -14,12 +14,17 @@ from .verify import python, run_test
 
 INSTRUCTION = """file_trial: if the project has a Python or Node file-writing CLI, provide
 a STRING encoding {"entry":"tool.py","args":["work/note.txt"],"files":{"work/note.txt":"..."}}
-for one ordinary successful invocation that already makes a real change in the
-original. Use its default writing mode, NOT the proposed new feature, a dry run
-or a help command. Pick a tiny input that changes. Use the real existing script,
-relative paths, and fresh fixture names. Never predict or name generated outputs,
-and never give a shell command. No imports or setup. This trial is separate from
-observe(). For other projects or if no such invocation is available, use "".
+for a small ordinary write that changes something on the original. Use its existing
+script, fresh fixture paths, relative arguments and no shell. Never guess internal
+filenames. When the user's new CLI mode adds arguments, use the agreed new args
+and include "original_args" with the corresponding working OLD invocation.
+When the user describes an occupied output, include that existing data among
+files. Use the required candidate "expected_exit" (integer) if explicitly known.
+Set "keep_all":true ONLY when the request explicitly says that on this specific
+input the whole operation must be cancelled without writing anything. Partial
+success is different. Omit unknown options. Do not use dry runs, help or setup.
+The host will discover additional outputs. This trial is separate from observe().
+For other projects or if no such invocation is available, use "".
 """
 
 
@@ -29,17 +34,28 @@ def parse(text, files):
     if len(text.encode()) > 6000 or SECRET.search(text.encode()):
         raise ValueError("Invalid file trial size or contents")
     obj = json.loads(text)
-    if not isinstance(obj, dict) or set(obj) != {"entry", "args", "files"}:
+    keys = {"entry", "args", "files"}
+    if (not isinstance(obj, dict) or not keys <= set(obj)
+            or set(obj) - keys - {"original_args", "expected_exit", "keep_all"}):
         raise ValueError("Expected an entry, argument list and small fixture")
     entry = obj["entry"]
     if (not isinstance(entry, str) or entry not in files or is_test(entry)
             or valid_path(entry).suffix.lower() not in (".py", ".cjs", ".js", ".mjs")):
         raise ValueError("A file trial needs an existing Python or Node entry")
-    args, fixture = obj["args"], obj["files"]
-    if (not isinstance(args, list) or len(args) > 20
-            or any(not isinstance(a, str) or len(a) > 240 or re.search(
-                r"[\x00-\x1f\\:]|(?:^|=)/|(?:^|/|=)\.\.(?:/|$)", a) for a in args)):
-        raise ValueError("Use only local arguments for the file trial")
+    fixture = obj["files"]
+    for key in ("args", "original_args"):
+        if key not in obj:
+            continue
+        args = obj[key]
+        if (not isinstance(args, list) or len(args) > 20
+                or any(not isinstance(a, str) or len(a) > 240 or re.search(
+                    r"[\x00-\x1f\\:]|(?:^|=)/|(?:^|/|=)\.\.(?:/|$)", a) for a in args)):
+            raise ValueError("Use only local arguments for the file trial")
+    if "expected_exit" in obj and (type(obj["expected_exit"]) is not int
+                                   or not 0 <= obj["expected_exit"] <= 255):
+        raise ValueError("Expected a documented exit code")
+    if type(obj.get("keep_all", False)) is not bool or (obj.get("keep_all") and "expected_exit" not in obj):
+        raise ValueError("A full cancellation needs its expected exit code")
     if not isinstance(fixture, dict) or not fixture or len(fixture) > 12:
         raise ValueError("Expected 1 to 12 small file inputs")
     known = {k.casefold() for k in files}
@@ -56,8 +72,10 @@ def compare(files, trial, *, baseline=None, executor=run_test):
     entry = trial["entry"]
     invocation = ([python(), "-B"] if entry.lower().endswith(".py") else
                   [shutil.which("node") or "node"])
-    config = {"command": [*invocation, "./" + entry, *trial["args"]],
-              "fixture": trial["files"], "baseline": baseline}
+    args = trial.get("original_args", trial["args"]) if baseline is None else trial["args"]
+    config = {"command": [*invocation, "./" + entry, *args],
+              "fixture": trial["files"], "baseline": baseline,
+              "expected_exit": trial.get("expected_exit"), "keep_all": trial.get("keep_all", False)}
     reserved = {"telosfold_files.py", "telosfold_files.json"}
     if (set(files) & set(trial["files"]) or
             any(p.casefold().split("/")[0] in reserved for p in (*files, *trial["files"]))):
@@ -74,7 +92,7 @@ def compare(files, trial, *, baseline=None, executor=run_test):
         raise ValueError("File trial failed. " + raw["tail"][-350:])
     report = json.loads(raw.get("observation", raw["tail"]))
     fields = {"created", "changed"} if baseline is None else {
-        "created", "changed", "challenged", "damaged", "skipped"}
+        "created", "changed", "challenged", "damaged", "skipped", "violations"}
     if not isinstance(report, dict) or set(report) != fields or any(
             not isinstance(v, list) or not all(isinstance(k, str) for k in v)
             for v in report.values()):
@@ -94,8 +112,12 @@ def summary(report, zh=True):
     if report.get("skipped"):
         return (("× 未完成原操作却返回成功 · " if zh else "× Successful exit but original action skipped · ")
                 + ", ".join(report["skipped"]))
+    if report.get("violations"):
+        return (("× 文件操作与约定不符 · " if zh else "× File operation differs · ")
+                + ", ".join(report["violations"]))
     count = len(report["challenged"])
     if not count:
-        return "本次操作未发现新增文件路径。" if zh else "No additional file paths seen in this operation."
+        return ("已核对输入，未发现可另试同名冲突的新路径。" if zh
+                else "Input files checked. No additional output paths to challenge.")
     return ((f"✓ {count} 个新增路径的同名文件保留完好。" if zh
              else f"✓ Unrelated files preserved at {count} new paths."))

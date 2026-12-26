@@ -68,17 +68,20 @@ def invoke(source, items, config, challenge=None, required=()):
         changed = sorted(k for k, v in config["fixture"].items()
                          if not same(root, k, v.encode(), existing))
         if challenge:
-            if not same(root, challenge, marker, existing):
-                return "damaged"
-            return "skipped" if not outcome.returncode and required - set(changed) else "ok"
-        if outcome.returncode:
-            raise ValueError("The ordinary writing operation returned a nonzero exit")
+            intact = same(root, challenge, marker, existing)
+            collateral = set(changed) - set(config["baseline"]["changed"])
+            if not intact or collateral:
+                return {"damaged": sorted(collateral | ({challenge} if not intact else set())), "skip": False}
+            return {"damaged": [], "skip": bool(not outcome.returncode and required - set(changed))}
         created = sorted(existing - known)
-        if not changed and not created:
-            raise ValueError("File trial caused no observable work. Choose an actual writing operation.")
+        if config["baseline"] is None:
+            if outcome.returncode:
+                raise ValueError("The ordinary writing operation returned a nonzero exit")
+            if not changed and not created:
+                raise ValueError("File trial caused no observable work. Choose an actual writing operation.")
         if len(created) > 24:
             raise ValueError("Too many trial outputs. Use a smaller input.")
-        return {"created": created, "changed": changed}
+        return {"created": created, "changed": changed, "exit": outcome.returncode}
 
 
 def compare(root, config):
@@ -86,16 +89,37 @@ def compare(root, config):
     items = [p.name for p in root.iterdir() if p.name not in ("telosfold_files.py", "telosfold_files.json")]
     current = invoke(root, items, config)
     baseline = config["baseline"]
+    code = current.pop("exit")
     if baseline is None:
         return current
     added = sorted(set(current["created"]) - set(baseline["created"]))
     if len(added) > 6:
         raise ValueError("More than six new outputs. Use a smaller trial before approval.")
-    required = set(current["changed"]) & set(baseline.get("changed", []))
-    outcomes = {name: invoke(root, items, config, name, required) for name in added}
-    return {**current, "challenged": added,
-            "damaged": [k for k, v in outcomes.items() if v == "damaged"],
-            "skipped": [k for k, v in outcomes.items() if v == "skipped"]}
+    # An overwrite can leave the list of names identical. Check the existing
+    # inputs as well, including a file that vanished during an intermediate write.
+    allowed = set(baseline.get("changed", []))
+    changed = set(current["changed"])
+    damaged = changed - allowed
+    violations = []
+    expected = config["expected_exit"]
+    if expected is not None and code != expected:
+        violations.append(f"expected exit {expected}, observed {code}")
+    if config["keep_all"]:
+        damaged.update(changed)
+        if current["created"]:
+            violations.append("new files appeared during a required cancellation")
+    elif not code and allowed - changed:
+        violations.append("ordinary input left unchanged despite successful exit")
+    elif code and expected is None and not damaged:
+        raise ValueError("File trial was refused. An expected status is needed for this input.")
+    skipped = []
+    for name in added:
+        outcome = invoke(root, items, config, name, allowed & changed)
+        damaged.update(outcome["damaged"])
+        if outcome["skip"]:
+            skipped.append(name)
+    return {**current, "challenged": added, "damaged": sorted(damaged),
+            "skipped": skipped, "violations": violations}
 
 
 if __name__ == "__main__":

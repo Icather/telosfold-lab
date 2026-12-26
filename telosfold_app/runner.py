@@ -128,7 +128,7 @@ def extra_observation(files, plan, audit, result, compare):
         trial = file_effects.parse(plan["file_trial"], files)
         report = compare(files, trial, baseline=audit["file_baseline"])
         result["file_effects"] = report
-        if report["damaged"] or report.get("skipped"):
+        if report["damaged"] or report.get("skipped") or report.get("violations"):
             result["passed"] = False
 
 

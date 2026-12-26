@@ -55,6 +55,47 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(result["skipped"], ["demo/note.note"])
         self.assertIn("×", file_effects.summary(result))
 
+    def test_overwrite_or_removal_can_hide_behind_the_same_list_of_paths(self):
+        trial = {**TRIAL, "files": {**TRIAL["files"], "demo/note.note": "from a different tool"}}
+        base = file_effects.compare({"writer.py": SOURCE}, trial, executor=fixture)
+        for code, damaged in [("record.write_text('one')", True), ("record.unlink()", True),
+                              ("record.read_bytes()", False)]:
+            report = file_effects.compare({"writer.py": SOURCE + code}, trial, baseline=base, executor=fixture)
+            self.assertEqual(report["challenged"], [])
+            self.assertEqual(report["damaged"], ["demo/note.note"] if damaged else [])
+
+    def test_a_declared_cancellation_requires_the_right_exit_and_no_writes(self):
+        old = "import sys\nassert len(sys.argv) == 2\n" + SOURCE
+        trial = {**TRIAL, "original_args": TRIAL["args"], "args": TRIAL["args"] + ["--new"],
+                 "keep_all": True, "expected_exit": 2}
+        base = file_effects.compare({"writer.py": old}, trial, executor=fixture)
+        for code, failed in [("raise SystemExit(2)", False), ("pass", True),
+                             (SOURCE + "sys.exit(2)", True),
+                             ("open('extra.txt','w').close()\nraise SystemExit(2)", True)]:
+            with self.subTest(code=code):
+                report = file_effects.compare({"writer.py": code}, trial, baseline=base, executor=fixture)
+                self.assertEqual(bool(report["violations"] or report["damaged"]), failed)
+
+    def test_partial_work_and_an_unexplained_nonzero_status_are_different(self):
+        source = "from pathlib import Path\nfor p in Path('.').glob('*/in.txt'): p.write_text('done')"
+        trial = {**TRIAL, "args": [], "files": {"a/in.txt": "one", "b/in.txt": "two"}}
+        base = file_effects.compare({"writer.py": source}, trial, executor=fixture)
+        partial = {"writer.py": "from pathlib import Path\nPath('b/in.txt').write_text('done')\nraise SystemExit(1)"}
+        with self.assertRaisesRegex(ValueError, "expected status"):
+            file_effects.compare(partial, trial, baseline=base, executor=fixture)
+        report = file_effects.compare(partial, {**trial, "expected_exit": 1}, baseline=base, executor=fixture)
+        self.assertEqual(report["changed"], ["b/in.txt"])
+        self.assertEqual(report["damaged"] + report["violations"], [])
+        silent = file_effects.compare({"writer.py": "pass"}, trial, baseline=base, executor=fixture)
+        self.assertTrue(silent["violations"])
+
+    def test_protect_both_invocations_and_reject_ambiguous_conditions(self):
+        for extra in ({"original_args": ["--file=../secret"]}, {"original_args": ["--out=/root"]},
+                      {"original_args": None}, {"expected_exit": True}, {"expected_exit": 256},
+                      {"expected_exit": -1}, {"keep_all": True}, {"keep_all": 1, "expected_exit": 2}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                file_effects.parse(json.dumps({**TRIAL, **extra}), {"writer.py": SOURCE})
+
     def test_trial_has_to_cause_a_real_change(self):
         with self.assertRaisesRegex(ValueError, "no observable work"):
             file_effects.compare({"writer.py": "pass"}, TRIAL, executor=fixture)

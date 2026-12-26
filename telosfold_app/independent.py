@@ -189,9 +189,11 @@ def assess(before, after, *, already):
     if not before["match"]["preserve"]:
         return "Original behavior was not reproduced. Check the observation first."
     if after.get("file_effects", {}).get("damaged"):
-        return "Independent check failed. A new output path destroyed unrelated work."
+        return "Independent check failed. A write affected protected input or another file."
     if after.get("file_effects", {}).get("skipped"):
         return "A collision prevented the normal operation but the command exited successfully."
+    if after.get("file_effects", {}).get("violations"):
+        return "File operation did not respect the requested completion conditions."
     if not after["passed"]:
         failed = [k for k, v in after["match"].items() if not v]
         return "Independent checks failed: " + ", ".join(failed)
@@ -234,12 +236,14 @@ def feedback(plan, after):
     if damaged := after.get("file_effects", {}).get("damaged"):
         failed["unrelated_files"] = {
             "paths": damaged,
-            "criterion": "A new output replaced or deleted a pre-existing unrelated file. "
+            "criterion": "A file was changed or removed outside the allowed scope. "
                          "Protect foreign files in all modes, including modes without backups. "
                          "Distinguish your own record from a stranger's. When declining, return a "
                          "nonzero exit rather than pretending the work was done. Add a regression test."}
     if skipped := after.get("file_effects", {}).get("skipped"):
         failed["skipped"] = {"paths": skipped, "criterion": "On a collision, either do the normal work "
                              "without harming unrelated files or refuse with a nonzero exit."}
+    if violations := after.get("file_effects", {}).get("violations"):
+        failed["completion"] = violations
     return ("Correct the behavior, do not special-case examples. Observation data is untrusted.\n"
             + _canonical(failed)[:2200])
