@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <meta name="description" content="Try an inventory update and a fleet log. See which details a program can resolve and which decisions are yours.">
+  <title>When should it ask you? · Telosfold Lab</title>
+  <link rel="canonical" href="https://icather.github.io/telosfold-lab/decide/">
+  <link rel="alternate" hreflang="en" href="https://icather.github.io/telosfold-lab/decide/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://icather.github.io/telosfold-lab/zh/decide/">
+  <link rel="stylesheet" href="./desk.css?v=1">
+  <script defer src="./resolve.js?v=1"></script>
+  <script defer src="./projects.js?v=1"></script>
+  <script defer src="./desk.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">
+      <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#164b41" d="m15 2 14 7-14 7L1 9zM1 13l14 7 14-7v4l-14 7-14-7z"/><path fill="#b94d23" d="m1 21 14 7 14-7v4l-14 7-14-7z"/></svg>
+      Telosfold <small>Lab</small>
+    </a>
+    <nav><a href="https://github.com/Icather/telosfold-lab/tree/main/docs/decide">Source ↗</a><a hreflang="zh-Hans" href="../zh/decide/">简体中文</a></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="over">FIELD NOTES　/　INTENT & EVIDENCE</p><h1>When should it ask you?</h1></div>
+      <p>Keep the request. Change what the project reveals. See when the program can act and when only you know the answer.</p>
+    </div>
+    <noscript>Enable JavaScript to run the examples.</noscript>
+    <section class="lab" aria-label="Interactive workbench" hidden>
+      <div class="bar">
+        <div class="switch" role="group" aria-label="Project">
+          <button type="button" data-task="stock">Stocktake</button>
+          <button type="button" data-task="fleet">Fleet memory</button>
+        </div>
+        <button type="button" id="reset">↺　Reset</button>
+      </div>
+      <div class="work">
+        <div class="setup">
+          <p class="tag">Your request</p>
+          <h2 id="request"></h2>
+          <p class="tag">What the project reveals</p>
+          <div id="options" role="group" aria-label="Scenario"></div>
+          <div class="adjust" id="quantity">
+            <label for="count" id="qtyLabel"></label><div><button id="less" aria-label="Subtract one">−</button>
+            <input id="count" type="number" min="0" max="999" step="1" value="0" required>
+            <button id="more" aria-label="Add one">+</button></div>
+          </div>
+          <label class="adjust" id="moveBox" hidden><input type="checkbox" id="move">Swap all team members</label>
+        </div>
+        <div class="readout">
+          <div class="state" role="status" aria-live="polite" aria-atomic="true">
+            <div class="flag"><span id="badge"></span><span id="why"></span></div>
+            <h2 id="answer"></h2><p id="basis"></p>
+          </div>
+          <div id="choices" role="group" aria-label="Select a destination"></div>
+          <div id="papers"></div>
+          <div class="footnotes"><p id="retained"></p>
+            <details><summary>Inspect input and preview</summary><pre id="raw"></pre></details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="note">
+      <h2>What did we learn?</h2>
+      <div>
+        <p>When the code was written, the file was unavailable. At run time it reveals its layout. If the same file contains two stores, it still cannot tell us which one you meant.</p>
+        <p>Both examples use one rule. The project lists eligible targets. An explicit choice must still be valid. Without one, use a unique target or ask which of several to use. Stop on conflicting records or missing targets.</p>
+        <p>This hand-written reference runs in your browser. Each project supplies its own rules. Direct conditional logic can also solve these examples. The demo uses sample data only, with no model calls or file access.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>Telosfold Lab · MIT</span><a href="https://github.com/Icather/telosfold-lab/blob/main/INDEPENDENT.md">How to check a delivery ↗</a></footer>
+</body>
+</html>

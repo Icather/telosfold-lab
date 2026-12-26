@@ -6,6 +6,8 @@
 
 Three implementations can format a list and restore it byte for byte. What happens when someone already has a file where the formatter plans to save its undo record?
 
+[Interactive example · When should it ask you?](https://icather.github.io/telosfold-lab/decide/) Change the inventory layout or give two teams the same name. This runs in your browser without a model.
+
 ## Run a local example
 
 From this checkout, run the following with Python 3.10 or later. It only runs the bundled, hand-written examples in temporary folders. It needs no model, network, Node.js or project of your own.
@@ -100,6 +102,12 @@ python -m telosfold_app --json-shape example.json
 This command makes no model call. It shows field names and types and samples only the first item in each array. **Field names can be sensitive.** The preview may omit optional fields or alternative formats. Do not send private keys or records. Example selection does not change the files already included in the project snapshot.
 
 In a follow-up on the failed pilot task, the same request with a small project example produced a working change for that layout. With no example, a short simulated answer describing the outer container also led to a proposal that passed the external task. These are development replays. The earlier prototype asked a second question and once failed to parse its own file trial. The current examiner uses structured file entries and keeps previously saved observations readable.
+
+## Decisions that can wait until use
+
+A developer cannot see the next inventory file. If the project supports two layouts and the program can distinguish them before a write, cover both at the normal entry point. A single file can also hold two stores. Reading it does not tell us which store the user intended. If a specified store disappears, the other store remains out of scope.
+
+The [acceptance addendum](docs/decide/acceptance.md) fits inside an existing project protocol. It grants no permissions and leaves built-in definitions unchanged. The interactive example uses a [hand-written decision rule](docs/decide/resolve.js) and [two adapters](docs/decide/projects.js). The project supplies eligible targets. Simple branches can implement the same rule. This preview does not measure a model's ability to infer the rules. Run `node --test tests/decide.test.cjs` at the repository root with Node.js 22.
 
 ## Limits
 

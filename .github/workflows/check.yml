@@ -42,7 +42,7 @@ jobs:
           python telosfold.py check examples/review.json -- node examples/editor.cjs
       - name: Test the model and verify the sample record
         run: |
-          node --test tests/engine.test.cjs tests/sweep-workers.test.cjs
+          node --test tests/engine.test.cjs tests/sweep-workers.test.cjs tests/decide.test.cjs
           node verify.cjs examples/telosfold.json
       - name: Reproduce all 576 trials
         run: |
