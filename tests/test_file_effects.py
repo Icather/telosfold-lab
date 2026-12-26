@@ -96,6 +96,71 @@ class OutputTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 file_effects.parse(json.dumps({**TRIAL, **extra}), {"writer.py": SOURCE})
 
+    def test_a_read_only_tool_can_gain_its_first_visible_write(self):
+        source = "print('unchanged')"
+        trial = {**TRIAL, "expected_files": {"collected/a.txt": {"copy_from": "demo/note.txt"}}}
+        before = file_effects.compare({"writer.py": source}, trial, executor=fixture)
+        self.assertEqual(before, {"created": [], "changed": []})
+        normal = ("from pathlib import Path\np = Path('collected/a.txt')\np.parent.mkdir(exist_ok=True)\n"
+                  "if not p.exists(): p.write_bytes(Path('demo/note.txt').read_bytes())")
+        for code, reason in [(source, "missing file"), (normal.replace("read_bytes()", "read_bytes().strip()"),
+                             "file contents differ"), (normal, None)]:
+            with self.subTest(reason=reason):
+                result = file_effects.compare({"writer.py": code}, trial, baseline=before, executor=fixture)
+                self.assertEqual(result["checked"], ["collected/a.txt"])
+                if reason:
+                    self.assertIn(reason, result["violations"][0])
+                else:
+                    self.assertFalse(result["damaged"] or result["violations"])
+                    self.assertIn("1", file_effects.summary(result))
+        overwrite = normal.replace("if not p.exists(): ", "")
+        result = file_effects.compare({"writer.py": overwrite}, trial, baseline=before, executor=fixture)
+        self.assertEqual(result["damaged"], ["collected/a.txt"])
+
+    def test_authorized_edit_needs_the_whole_expected_result(self):
+        base = {"writer.py": "pass"}
+        wanted = {"rows": [0, "01", 5], "reviewed": False}
+        trial = {**TRIAL, "files": {"book.json": "{}", "notes.txt": "hello"},
+                 "expected_files": {"book.json": {"json": wanted}}}
+        before = file_effects.compare(base, trial, executor=fixture)
+        for data, ok in [('{"reviewed": false, "rows": [0, "01", 5]}', True),
+                         ('{"reviewed": 0, "rows": [0, "01", 5]}', False),
+                         ('{"reviewed": false, "rows": [5, "01", 0]}', False),
+                         ('{"rows": [0, "01", 5]}', False), ('invalid', False),
+                         ('{"reviewed": true, "reviewed": false, "rows": [0, "01", 5]}', False)]:
+            with self.subTest(data=data):
+                code = f"from pathlib import Path\nPath('book.json').write_text({data!r})"
+                outcome = file_effects.compare({"writer.py": code}, trial, baseline=before, executor=fixture)
+                self.assertEqual(outcome["damaged"], [])
+                self.assertEqual(not outcome["violations"], ok)
+        other = "from pathlib import Path\nPath('notes.txt').unlink()"
+        report = file_effects.compare({"writer.py": other}, trial, baseline=before, executor=fixture)
+        self.assertEqual(report["damaged"], ["notes.txt"])
+
+    def test_declared_preservation_alone_does_not_exercise_a_write(self):
+        with self.assertRaisesRegex(ValueError, "no observable work"):
+            file_effects.compare({"writer.py": "pass"}, {**TRIAL, "expected_files": {
+                "demo/note.txt": {"text": TRIAL["files"]["demo/note.txt"]}}}, executor=fixture)
+
+    def test_line_comparison_is_opt_in(self):
+        for rule, ok in [({"text": "one\ntwo"}, False), ({"lines": ["one", "two"]}, True)]:
+            trial = {**TRIAL, "expected_files": {"demo/note.txt": rule}}
+            writer = {"writer.py": "from pathlib import Path\nPath('demo/note.txt').write_bytes(b'one\\r\\ntwo\\r\\n')"}
+            outcome = file_effects.compare(writer, trial, baseline={"created": [], "changed": []}, executor=fixture)
+            self.assertEqual(not outcome["violations"], ok)
+
+    def test_content_rules_can_never_select_source_or_other_paths(self):
+        rule = {"text": "ok"}
+        for specs in ({}, {"writer.py": rule}, {"demo/NOTE.txt": rule}, {"../a": rule},
+                      {"telosfold_files.json": rule}, {"copy.txt": {"copy_from": "writer.py"}},
+                      {"a": {"lines": ["one\ntwo"]}}, {"a": {"text": 3}}, {"a": {"json": float("nan")}},
+                      {"a": {"json": 3, "text": "3"}}, {"a": rule, "A": rule}):
+            with self.subTest(specs=specs), self.assertRaises(ValueError):
+                file_effects.parse(json.dumps({**TRIAL, "expected_files": specs}), {"writer.py": SOURCE})
+        with self.assertRaises(ValueError):
+            file_effects.parse(json.dumps({**TRIAL, "keep_all": True, "expected_exit": 2,
+                                          "expected_files": {"a": rule}}), {"writer.py": SOURCE})
+
     def test_trial_has_to_cause_a_real_change(self):
         with self.assertRaisesRegex(ValueError, "no observable work"):
             file_effects.compare({"writer.py": "pass"}, TRIAL, executor=fixture)

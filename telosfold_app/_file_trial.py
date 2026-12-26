@@ -42,6 +42,47 @@ def same(root, name, expected, existing):
     return p.stat().st_size == len(expected) and p.read_bytes() == expected
 
 
+def strict_loads(text):
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate key in file trial")
+        return result
+
+    value = json.loads(text, object_pairs_hook=unique)
+    # Reject infinities and NaN, including overflow during parsing.
+    json.dumps(value, allow_nan=False)
+    return value
+
+
+def matches(root, name, spec, fixture, existing):
+    if "copy_from" in spec:
+        return same(root, name, fixture[spec["copy_from"]].encode(), existing)
+    if "text" in spec:
+        return same(root, name, spec["text"].encode(), existing)
+    path = root / name
+    if path.stat().st_size > 65536:
+        return False
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        if "lines" in spec:
+            return text.splitlines() == spec["lines"]
+        # Comparing serialized typed values distinguishes false from 0 and true from 1.
+        return json.dumps(strict_loads(text), sort_keys=True) == json.dumps(spec["json"], sort_keys=True)
+    except (ValueError, RecursionError):
+        return False
+
+
+def result_problems(root, config, existing):
+    errors = []
+    for name, rule in config["expected_files"].items():
+        if name not in existing:
+            errors.append("missing file: " + name)
+        elif not matches(root, name, rule, config["fixture"], existing):
+            errors.append("file contents differ: " + name)
+    return errors
+
+
 def invoke(source, items, config, challenge=None, required=()):
     # Windows sandbox accounts can hold exclusive access to the folders they
     # create. Observe and clean up their work before leaving that account.
@@ -69,7 +110,7 @@ def invoke(source, items, config, challenge=None, required=()):
                          if not same(root, k, v.encode(), existing))
         if challenge:
             intact = same(root, challenge, marker, existing)
-            collateral = set(changed) - set(config["baseline"]["changed"])
+            collateral = set(changed) - set(config["baseline"]["changed"]) - set(config["expected_files"])
             if not intact or collateral:
                 return {"damaged": sorted(collateral | ({challenge} if not intact else set())), "skip": False}
             return {"damaged": [], "skip": bool(not outcome.returncode and required - set(changed))}
@@ -78,10 +119,12 @@ def invoke(source, items, config, challenge=None, required=()):
             if outcome.returncode:
                 raise ValueError("The ordinary writing operation returned a nonzero exit")
             if not changed and not created:
-                raise ValueError("File trial caused no observable work. Choose an actual writing operation.")
+                if not config["expected_files"] or not result_problems(root, config, existing):
+                    raise ValueError("File trial caused no observable work. Choose a distinguishing operation.")
         if len(created) > 24:
             raise ValueError("Too many trial outputs. Use a smaller input.")
-        return {"created": created, "changed": changed, "exit": outcome.returncode}
+        problems = [] if config["baseline"] is None else result_problems(root, config, existing)
+        return {"created": created, "changed": changed, "exit": outcome.returncode, "problems": problems}
 
 
 def compare(root, config):
@@ -90,6 +133,7 @@ def compare(root, config):
     current = invoke(root, items, config)
     baseline = config["baseline"]
     code = current.pop("exit")
+    violations = current.pop("problems")
     if baseline is None:
         return current
     added = sorted(set(current["created"]) - set(baseline["created"]))
@@ -99,8 +143,8 @@ def compare(root, config):
     # inputs as well, including a file that vanished during an intermediate write.
     allowed = set(baseline.get("changed", []))
     changed = set(current["changed"])
-    damaged = changed - allowed
-    violations = []
+    requested = set(config["expected_files"])
+    damaged = changed - allowed - requested
     expected = config["expected_exit"]
     if expected is not None and code != expected:
         violations.append(f"expected exit {expected}, observed {code}")
@@ -110,15 +154,15 @@ def compare(root, config):
             violations.append("new files appeared during a required cancellation")
     elif not code and allowed - changed:
         violations.append("ordinary input left unchanged despite successful exit")
-    elif code and expected is None and not damaged:
+    elif code and expected is None and not damaged and not violations:
         raise ValueError("File trial was refused. An expected status is needed for this input.")
     skipped = []
     for name in added:
-        outcome = invoke(root, items, config, name, allowed & changed)
+        outcome = invoke(root, items, config, name, (allowed | requested) & changed)
         damaged.update(outcome["damaged"])
         if outcome["skip"]:
             skipped.append(name)
-    return {**current, "challenged": added, "damaged": sorted(damaged),
+    return {**current, "checked": sorted(requested), "challenged": added, "damaged": sorted(damaged),
             "skipped": skipped, "violations": violations}
 
 

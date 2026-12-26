@@ -8,16 +8,28 @@ import re
 import shutil
 import tempfile
 
+from ._file_trial import strict_loads
 from .project import is_test, materialize, SECRET, valid_path
 from .verify import python, run_test
 
 
-INSTRUCTION = """file_trial: if the project has a Python or Node file-writing CLI, provide
-a STRING encoding {"entry":"tool.py","args":["work/note.txt"],"files":{"work/note.txt":"..."}}
-for a small ordinary write that changes something on the original. Use its existing
-script, fresh fixture paths, relative arguments and no shell. Never guess internal
-filenames. When the user's new CLI mode adds arguments, use the agreed new args
-and include "original_args" with the corresponding working OLD invocation.
+INSTRUCTION = """file_trial: if an existing Python or Node CLI writes files or will
+start writing them, provide a STRING encoding an example such as
+{"entry":"tool.py","args":["work/note.txt"],"files":{"work/note.txt":"..."}}.
+Use the real entry, fresh input paths and relative arguments. Use the agreed new
+args and include "original_args" for the corresponding working OLD invocation.
+For an ordinary write, reproduce an actual edit. An old command that only displays
+results is fine if the request now specifies an observable file result.
+In that case provide "expected_files", a map from the public result paths
+to their required contents on that input. Use exactly one rule per path:
+{"copy_from":"work/note.txt"} for byte copies of a fixture, {"json":VALUE}
+for the complete parsed JSON value (object key order irrelevant, array order
+matters), {"lines":["first","second"]} for lines regardless of final newline,
+or {"text":"precise text"} for exact UTF-8. Include all required files you
+can determine. To update an existing input, specify its entire expected result
+including data that should survive. Use a small distinguishing input. Derive
+results from requirements and the original. Never guess internal filenames,
+incidental formatting or an outcome that has not been specified.
 When the user describes an occupied output, include that existing data among
 files. Use the required candidate "expected_exit" (integer) if explicitly known.
 Set "keep_all":true ONLY when the request explicitly says that on this specific
@@ -33,10 +45,10 @@ def parse(text, files):
         return None
     if len(text.encode()) > 6000 or SECRET.search(text.encode()):
         raise ValueError("Invalid file trial size or contents")
-    obj = json.loads(text)
+    obj = strict_loads(text)
     keys = {"entry", "args", "files"}
     if (not isinstance(obj, dict) or not keys <= set(obj)
-            or set(obj) - keys - {"original_args", "expected_exit", "keep_all"}):
+            or set(obj) - keys - {"original_args", "expected_exit", "keep_all", "expected_files"}):
         raise ValueError("Expected an entry, argument list and small fixture")
     entry = obj["entry"]
     if (not isinstance(entry, str) or entry not in files or is_test(entry)
@@ -64,6 +76,31 @@ def parse(text, files):
         if not isinstance(content, str) or "\0" in content or name.casefold() in known:
             raise ValueError("The trial fixture must be new text, separate from the project")
         known.add(name.casefold())
+    if "expected_files" in obj:
+        specs = obj["expected_files"]
+        if not isinstance(specs, dict) or not 1 <= len(specs) <= 12 or obj.get("keep_all"):
+            raise ValueError("Expected concrete file results for an operation that writes")
+        outputs = set()
+        for name, spec in specs.items():
+            path = valid_path(name)
+            key = name.casefold()
+            if (key in outputs or (key in known and name not in fixture)
+                    or path.parts[0].casefold() in {"telosfold_files.py", "telosfold_files.json"}):
+                raise ValueError("A result cannot address project code or alias another file")
+            outputs.add(key)
+            if not isinstance(spec, dict) or len(spec) != 1:
+                raise ValueError("Use a single content rule per output")
+            kind, value = next(iter(spec.items()))
+            if kind == "json":
+                continue
+            if kind == "copy_from" and isinstance(value, str) and value in fixture:
+                continue
+            if kind == "text" and isinstance(value, str):
+                continue
+            if (kind == "lines" and isinstance(value, list) and all(
+                    isinstance(s, str) and "\r" not in s and "\n" not in s for s in value)):
+                continue
+            raise ValueError("Invalid file result. Use json, copy_from, text or lines")
     return obj
 
 
@@ -75,6 +112,7 @@ def compare(files, trial, *, baseline=None, executor=run_test):
     args = trial.get("original_args", trial["args"]) if baseline is None else trial["args"]
     config = {"command": [*invocation, "./" + entry, *args],
               "fixture": trial["files"], "baseline": baseline,
+              "expected_files": trial.get("expected_files", {}),
               "expected_exit": trial.get("expected_exit"), "keep_all": trial.get("keep_all", False)}
     reserved = {"telosfold_files.py", "telosfold_files.json"}
     if (set(files) & set(trial["files"]) or
@@ -92,7 +130,7 @@ def compare(files, trial, *, baseline=None, executor=run_test):
         raise ValueError("File trial failed. " + raw["tail"][-350:])
     report = json.loads(raw.get("observation", raw["tail"]))
     fields = {"created", "changed"} if baseline is None else {
-        "created", "changed", "challenged", "damaged", "skipped", "violations"}
+        "created", "changed", "challenged", "damaged", "skipped", "violations", "checked"}
     if not isinstance(report, dict) or set(report) != fields or any(
             not isinstance(v, list) or not all(isinstance(k, str) for k in v)
             for v in report.values()):
@@ -116,6 +154,10 @@ def summary(report, zh=True):
         return (("× 文件操作与约定不符 · " if zh else "× File operation differs · ")
                 + ", ".join(report["violations"]))
     count = len(report["challenged"])
+    if checked := report.get("checked"):
+        n = len(checked)
+        return (f"✓ 核对了 {n} 份文件的内容，另试了 {count} 处同名冲突。" if zh
+                else f"✓ Contents checked for {n} files. Collision trials at {count} paths.")
     if not count:
         return ("已核对输入，未发现可另试同名冲突的新路径。" if zh
                 else "Input files checked. No additional output paths to challenge.")

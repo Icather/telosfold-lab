@@ -65,6 +65,26 @@ A request to skip one item and finish the rest needs a different check from a re
 
 On three synthetic tasks used during development, the old file check caught none of eight defective variants. Checking existing inputs caught four. Recovering the invocation and completion conditions from the requests brought this to eight and left all four correct variants unblocked. On two new tasks from a separate author, all three conditions were inconclusive for all ten variants. The original commands only printed results and the check required an existing write. These counts describe one component. They do not measure end-to-end delivery or human effort.
 
+## The first write
+
+As of 0.3.0rc3 the old command may only display information. The examiner can commit to a small example of what the user should find after the new operation. This is an examiner-generated `file_trial` for a hypothetical note viewer that gains a save option.
+
+```json
+{
+  "entry": "notes.py",
+  "args": ["in.txt", "--save", "out.txt"],
+  "original_args": ["in.txt"],
+  "files": {"in.txt": "oak\nash\n"},
+  "expected_files": {"out.txt": {"copy_from": "in.txt"}}
+}
+```
+
+Use one rule per path. Choose `copy_from` for a byte copy of an input, `text` for exact UTF-8, `lines` for line contents, or `json` for a complete value with unordered object members and ordered arrays. An input can be an explicit target. If the old command makes no changes and already satisfies the expectations, the trial stops because it cannot distinguish the requested effect.
+
+On two fresh synthetic tasks, checking paths and collisions caught one of four bad variants. Comparing the file contents caught all four. Both checks let all four correct variants through. The task author provided the inputs for this component test.
+
+**What if the agent has to invent the examples?** We ran both modes once on these two tasks and the two previous ones with just the request and starting code. Each mode delivered three of four. Independent checks took about 354 seconds in total versus 170 seconds for the default. Both assumed the outer structure of an unseen, existing file was an array. The external example used an object. An examiner and an implementer can share a mistaken assumption. This small pilot establishes neither a relative benefit nor savings in human effort.
+
 ## Limits
 
 Evidence covers the actual operations exercised. If there is no suitable file trial, there is no collision check. A run that finds no new paths gives weaker evidence than a successful challenge. More than six additional file paths stop approval. Existing outputs, random paths, concurrency, remote services, other flags and temporary files gone by exit need separate tests. A conservative check can reject an intentional replacement in a directory already owned by the application.
