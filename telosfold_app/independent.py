@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from . import file_effects
+from . import file_effects, trial_format
 from .agent import definitions, structured
 from .intent import guidance
 from .project import SECRET, fingerprint, materialize
@@ -15,10 +15,13 @@ from .verify import python, run_test
 ROLES = ("use", "boundary", "preserve")
 FIELDS = ("status", "subject", "basis", "interface", *ROLES, "question", "language", "expected", "source")
 RESULT = {
-    "type": "object", "additionalProperties": False, "required": [*FIELDS, "file_trial"],
+    "type": "object", "additionalProperties": False, "required": [*FIELDS, "file_trial", "examples"],
     "properties": {
         **{field: {"type": "string"} for field in FIELDS},
-        "file_trial": {"type": "string"},
+        "file_trial": trial_format.SPEC,
+        "examples": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["project", "fixture"],
+            "properties": {"project": {"type": "string"}, "fixture": {"type": "string"}}}},
         "status": {"type": "string", "enum": ["ready", "needs_decision", "unsupported"]},
         "language": {"type": "string", "enum": ["python", "javascript", "none"]},
     },
@@ -47,6 +50,25 @@ subject: who/what owns the effect? Preserve the user's explicit choice even if a
 is easier. basis: cite a specific project file and behavior or user phrase supporting
 the interpretation. Make local assumptions visible. Prefer a reversible useful choice.
 {guidance(idea)}
+For any NEW interaction with an EXISTING artifact that the old program never read,
+first find the contract for its layout and identity in the project, the request or
+the user's clarification. A data structure printed by the old program is not proof
+of the layout of a different existing artifact. A made-up test is not evidence.
+Do not silently pick a plausible representation if that could make the delivered
+change unusable or lose unrelated data. If the missing fact matters, ask ONE
+short question for a distinguishing detail or the smallest safe example. Otherwise
+use available evidence and proceed. Do not ask about outputs created from scratch,
+a complete replacement whose new format is specified, or private implementation
+choices. In basis, name the evidence you used and state what remains assumed.
+After a user decision combine it with existing public field names and interface
+conventions. If the remaining uncertainty can be handled by preserving unknown
+fields or validating before a write, proceed without asking again. Do not ask
+for more records just to make a test. Never invent a missing critical fact.
+examples: when you rely on an existing JSON sample in the original project to set
+up a file_trial, add a pair of paths per relevant sample, project (existing JSON
+sample) and fixture (corresponding JSON input in file_trial). The host checks these
+paths and the outermost JSON type. Never use a generated example as project evidence.
+Return [] if no such pair applies, including when paused. Never copy personal values.
 If the project leaves a consequential choice of beneficiary, disclosure, deletion or
 meaning genuinely unresolved, status needs_decision, ask ONE precise question showing
 the different outcomes, leave source and expected empty, language none. Do not ask
@@ -85,7 +107,7 @@ expected: a STRING containing JSON for the exact same three groups, labels and
 expected observations. Keep this separate from source. The host compares typed
 JSON values. No booleans where actual output text can be compared. Limit 1600 bytes.
 The original must satisfy preserve. A missing feature should differ on use or boundary.
-{file_effects.INSTRUCTION}
+{trial_format.PROMPT}
 <idea>{json.dumps(idea, ensure_ascii=False)}</idea>
 <telosfold>{meta}</telosfold>
 {originals}
@@ -96,7 +118,8 @@ The original must satisfy preserve. A missing feature should differ on use or bo
 
 
 def propose(folder, request, model, timeout):
-    return structured(folder, request, model, timeout, RESULT)
+    plan = structured(folder, request, model, timeout, RESULT)
+    return {**plan, "file_trial": trial_format.pack(plan["file_trial"])}
 
 
 def _unique(pairs):
@@ -121,13 +144,35 @@ def _values(text):
     return data
 
 
+def check_examples(examples, files, trial):
+    """Check cited samples. An observed outer type cannot establish the whole schema."""
+    if not isinstance(examples, list) or len(examples) > 12:
+        raise ValueError("Expected a short list of input examples")
+    used = set()
+    for item in examples:
+        if (not isinstance(item, dict) or set(item) != {"project", "fixture"}
+                or not all(isinstance(v, str) and v for v in item.values())):
+            raise ValueError("Expected an existing project sample and its trial fixture")
+        source, target = item["project"], item["fixture"]
+        if not trial or target not in trial["files"] or source not in files:
+            raise ValueError("The cited sample or corresponding trial file is missing")
+        if not source.lower().endswith(".json") or (source, target) in used:
+            raise ValueError("Expected a distinct JSON sample link")
+        used.add((source, target))
+        sample = file_effects.strict_loads(files[source].removeprefix("\ufeff"))
+        fixture = file_effects.strict_loads(trial["files"][target].removeprefix("\ufeff"))
+        if type(sample) is not type(fixture):
+            raise ValueError("Trial data differs from the cited JSON sample at the outermost level")
+
+
 def validate(plan, files):
-    if not isinstance(plan, dict) or set(plan) - {"file_trial"} != set(FIELDS) or not all(
-            isinstance(v, str) for v in plan.values()):
+    if not isinstance(plan, dict) or set(plan) - {"file_trial", "examples"} != set(FIELDS) or not all(
+            isinstance(v, str) for k, v in plan.items() if k != "examples"):
         raise ValueError("Malformed independent plan")
     if plan["status"] in ("needs_decision", "unsupported"):
         if not plan["question"].strip():
             raise ValueError("Missing reason for pausing")
+        check_examples(plan.get("examples", []), files, None)
         return
     if plan["status"] != "ready" or plan["language"] not in ENTRY:
         raise ValueError("No executable independent plan")
@@ -139,7 +184,8 @@ def validate(plan, files):
     if "\0" in plan["source"] or SECRET.search(plan["source"].encode()):
         raise ValueError("Invalid or sensitive observer")
     _values(plan["expected"])
-    file_effects.parse(plan.get("file_trial", ""), files)
+    trial = file_effects.parse(plan.get("file_trial", ""), files)
+    check_examples(plan.get("examples", []), files, trial)
     if ENTRY[plan["language"]] in {p.casefold().split("/")[0] for p in files}:
         raise ValueError("Reserved observer filename is already in use")
 
@@ -213,6 +259,9 @@ def describe(audit, after=None, zh=True):
     for key in ("subject", "basis", "interface", "question"):
         if audit.get(key):
             result.append(audit[key])
+    for example in audit.get("examples", []):
+        label = "已核对 JSON 最外层类型" if zh else "Checked top-level JSON type"
+        result.append(f"{label} · {example['project']} → {example['fixture']}")
     if audit["status"] == "ready":
         titles = ("使用", "反例", "保留") if zh else ROLES
         for role, title in zip(ROLES, titles):

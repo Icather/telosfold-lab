@@ -70,6 +70,58 @@ def notes(record, zh=True):
     return "\n".join([*result, "", record["id"]])
 
 
+def ask_one(parent, question, zh):
+    """A user can type a decision or inspect the structure of an example before sending."""
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, simpledialog
+    from tkinter.scrolledtext import ScrolledText
+    from .layout import example_answer
+
+    def tr(cn, en):
+        return cn if zh else en
+
+    class Decision(simpledialog.Dialog):
+        def body(self, body):
+            tk.Label(body, text=question, wraplength=500, justify="left").pack(anchor="w", pady=6)
+            self.text = ScrolledText(body, width=57, height=7, wrap="word", undo=True)
+            self.text.pack(fill="both", expand=True)
+            tk.Button(body, text=tr("从 JSON 提取结构…", "Read JSON layout…"),
+                      command=self.select).pack(anchor="w", pady=6)
+            note = tr("只提取字段名和类型，每个数组只看第一项。字段名也可能含隐私，请先检查、编辑。"
+                      "点继续后将把上面的文字和原项目输入交给模型。项目内原有文件不会因此脱敏。",
+                      "Only field names and types, first item per array. Keys may be private. "
+                      "Review or edit before continuing. The model gets this text and the usual "
+                      "project inputs. Files already in the project are unchanged.")
+            tk.Label(body, text=note, justify="left", wraplength=500).pack(anchor="w", pady=3)
+            return self.text
+
+        def select(self):
+            chosen = filedialog.askopenfilename(parent=self, filetypes=[("JSON", "*.json")])
+            if not chosen:
+                return
+            try:
+                sample = example_answer(Path(chosen), zh)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror(tr("无法读取结构", "Cannot read layout"), str(exc), parent=self)
+                return
+            if self.text.get("1.0", "end-1c").strip():
+                self.text.insert("end", "\n")
+            self.text.insert("end", sample)
+            self.text.see("end")
+
+        def buttonbox(self):
+            actions = tk.Frame(self)
+            tk.Button(actions, text=tr("取消", "Cancel"), command=self.cancel).pack(side="left", padx=5)
+            tk.Button(actions, text=tr("继续", "Continue"), command=self.ok).pack(side="left", padx=5)
+            actions.pack(pady=6)
+            self.bind("<Escape>", self.cancel)
+
+        def apply(self):
+            self.result = self.text.get("1.0", "end-1c").strip()
+
+    return Decision(parent, tr("补充一个决定", "One decision")).result
+
+
 class Window:
     def __init__(self, win, root: Path, model=None, *, lang=None, independent_check=False):
         import tkinter as tk
@@ -276,11 +328,9 @@ class Window:
         self.act(show_inputs)
 
     def answer(self):
-        from tkinter import simpledialog
         if not self.record or not can_answer(self.record):
             return
-        text = simpledialog.askstring(self.tr("只补这个决定", "One decision"),
-                                      self.record["independent"]["question"], parent=self.win)
+        text = ask_one(self.win, self.record["independent"]["question"], self.zh)
         if text and text.strip():
             self.start(audit_only=self.record.get("audit_only", False),
                        answer_to=self.record["id"], answer=text.strip())

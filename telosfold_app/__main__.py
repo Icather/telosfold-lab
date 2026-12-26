@@ -35,6 +35,8 @@ def parse(argv):
                         help="Additional trusted check, e.g. --check 'node example.js --check'")
     parser.add_argument("--attempts", type=int, choices=range(1, 5), default=2)
     parser.add_argument("--timeout", type=int, default=600, help="Seconds for each AI call")
+    parser.add_argument("--json-shape", type=Path, metavar="FILE",
+                        help="Show JSON field names and types locally. Keys may contain private data.")
     parser.add_argument("--demo", action="store_true",
                         help="Run three bundled undo examples locally without a model or your project")
     parser.add_argument("--audit", action="store_true",
@@ -103,6 +105,12 @@ def main(argv=None):
         words = ["run", *words]  # Even a one-word reply like "undo" is not an action.
     action = words[0] if words else "list"
     try:
+        if args.json_shape is not None:
+            if words or args.demo or args.audit or args.check or args.preview or args.plan or args.independent or args.protocol:
+                raise ValueError("Use --json-shape on its own. It only previews a local example.")
+            from .layout import outline
+            print(outline(args.json_shape))
+            return 0
         if args.demo:
             if words or args.audit or args.check or args.preview or args.plan or args.independent or args.protocol:
                 raise ValueError("Use --demo by itself or with --json.")

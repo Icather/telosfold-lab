@@ -85,6 +85,22 @@ On two fresh synthetic tasks, checking paths and collisions caught one of four b
 
 **What if the agent has to invent the examples?** We ran both modes once on these two tasks and the two previous ones with just the request and starting code. Each mode delivered three of four. Independent checks took about 354 seconds in total versus 170 seconds for the default. Both assumed the outer structure of an unseen, existing file was an array. The external example used an object. An examiner and an implementer can share a mistaken assumption. This small pilot establishes neither a relative benefit nor savings in human effort.
 
+## Where did the file layout come from?
+
+If a new option must update a file the old code never read, the examiner looks for evidence before inventing an example. A project sample, an existing parser, or an explicit user decision can support the choice. If an essential fact is missing the examiner can ask one focused question at a time. A generated test cannot supply independent evidence of the user's existing layout.
+
+When the examiner links a project JSON example to a test input, the host checks both paths and their top-level JSON types. A mismatch stops the run. The examiner chooses whether to declare a link. A matching type alone cannot prove the relevance of the file or the meaning of its fields.
+
+The desktop Answer dialog offers **Read JSON layout**. Choose an example outside the project and edit the proposed reply before continuing. To see the same local preview in the CLI, run
+
+~~~sh
+python -m telosfold_app --json-shape example.json
+~~~
+
+This command makes no model call. It shows field names and types and samples only the first item in each array. **Field names can be sensitive.** The preview may omit optional fields or alternative formats. Do not send private keys or records. Example selection does not change the files already included in the project snapshot.
+
+In a follow-up on the failed pilot task, the same request with a small project example produced a working change for that layout. With no example, a short simulated answer describing the outer container also led to a proposal that passed the external task. These are development replays. The earlier prototype asked a second question and once failed to parse its own file trial. The current examiner uses structured file entries and keeps previously saved observations readable.
+
 ## Limits
 
 Evidence covers the actual operations exercised. If there is no suitable file trial, there is no collision check. A run that finds no new paths gives weaker evidence than a successful challenge. More than six additional file paths stop approval. Existing outputs, random paths, concurrency, remote services, other flags and temporary files gone by exit need separate tests. A conservative check can reject an intentional replacement in a directory already owned by the application.
